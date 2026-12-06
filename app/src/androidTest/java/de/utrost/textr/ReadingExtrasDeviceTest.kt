@@ -397,7 +397,15 @@ class ReadingExtrasDeviceTest {
     private fun ready(scenario: ActivityScenario<MainActivity>) = await {
         var value = false; scenario.onActivity { value = it.findViewById<WebView>(R.id.reader)?.tag == true }; value
     }
-    private fun menu(text: String) { click(By.desc("More options")); click(text) }
+    private fun menu(text: String) {
+        click(By.desc("More options"))
+        if (!device.wait(Until.hasObject(By.text(text)), 1_000)) {
+            val popup = androidx.test.uiautomator.UiScrollable(androidx.test.uiautomator.UiSelector()
+                .className("android.widget.ListView").scrollable(true))
+            assertTrue("Menu action reachable by scrolling: $text", popup.scrollTextIntoView(text))
+        }
+        click(text)
+    }
     private fun click(text: String) = click(By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(text), 2)))
     private fun click(selector: BySelector) {
         repeat(3) { attempt ->
