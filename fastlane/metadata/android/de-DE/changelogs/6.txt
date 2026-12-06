@@ -1,0 +1,1 @@
+Erste öffentliche Beta mit neuem Produktionsschlüssel. Textdateien lesen, durchsuchen und vergleichen; Markdown, JSON, CSV und Kalender als Vorschau ansehen; separate TXT-/Markdown-Kopien bearbeiten. Mit Verlauf, Lesezeichen, Sammlungen, Deutsch/Englisch und optionaler Seitenleiste.

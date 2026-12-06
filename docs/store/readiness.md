@@ -1,6 +1,6 @@
 # Optional Google Play preparation
 
-Checked against public documentation on 21 November 2026. This is preparation only: no Play account has been accessed, no production/upload key created, and no bundle uploaded. [#57](https://github.com/utrost/Textr/issues/57) remains open for owner/account-dependent work. APK publication remains separately deferred under #13.
+Checked against public documentation on 21 November 2026. This is Play preparation only: no Play account has been accessed, no Play upload key selected, and no bundle uploaded. A separate owner-controlled key was created for the approved GitHub public beta on 6 December 2026; this does not authorize or configure Play distribution. [#57](https://github.com/utrost/Textr/issues/57) remains open for owner/account-dependent work.
 
 ## Build path
 
@@ -11,7 +11,7 @@ TEXTR_SIGNING_PROPERTIES=/secure/path/textr-signing.properties ./gradlew :app:bu
 jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab
 ```
 
-A bundle is an upload artifact, not an APK you can install with `adb install`. Debug bundles can be built with `./gradlew :app:bundleDebug`. Production signing inputs remain excluded from source and CI. A local rehearsal verified that missing credentials fail and that a bundle signed with the existing development key passes `jarsigner` verification. That development-only artifact is not a release candidate; no production key was created.
+A bundle is an upload artifact, not an APK you can install with `adb install`. Debug bundles can be built with `./gradlew :app:bundleDebug`. Production signing inputs remain excluded from source and CI. An earlier local rehearsal verified that missing credentials fail and that a bundle signed with the development key passes `jarsigner` verification. That development-only artifact is not a Play release candidate.
 
 [Play App Signing](https://developer.android.com/studio/publish/app-signing) distinguishes the upload key from the app signing key used for installed APKs. Decide how GitHub APKs and Play installations should update each other before enrollment; their installed signing identities must be compatible. Keep custody and recovery records. No choice has been made on the owner’s behalf.
 
@@ -31,4 +31,4 @@ Developer identity is **utrost** and the [public Textr issue tracker](https://gi
 - Vector sources and PNG exports for the existing app icon and a simple feature graphic in this directory. They are candidates for owner review, not a claim of store acceptance.
 - [Physical beta checklist](../beta-checklist.md), with untested cases clearly marked
 
-Still open: physical provider/TalkBack/Magic V6 evidence (#56), CSV accessibility (#59), production signing decisions, account-specific gates, owner approval and publication. Check the exact candidate source, tests and artifacts again before any future upload.
+Still open for Play: physical provider/TalkBack/Magic V6 evidence (#56), CSV accessibility (#59), app-signing/upload-key compatibility with the GitHub APK, account-specific gates, owner approval and publication. Check the exact candidate source, tests and artifacts again before any future upload.

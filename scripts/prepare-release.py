@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Prepare verified, owner-signed PRIVATE DRAFT releases from an explicit tested commit.
+"""Prepare verified, owner-signed release drafts from an explicit tested commit.
 
-No production keys are created. Existing tags/releases and public publication are untouched.
+No keys are created. Existing tags/releases and public publication are untouched.
 Python 3.12+, JDK 17, Android SDK 36, Git and (for CI/upload) authenticated gh required.
 """
 import argparse
@@ -20,6 +20,8 @@ import zipfile
 REPO = Path(__file__).resolve().parents[1]
 APP_ID = 'de.utrost.textr'
 REMOTE = 'https://github.com/utrost/Textr.git'
+DEVELOPMENT_CERTIFICATE = '35cb98bd5bb72616db4af92d9032865582c00b0b0b61143867f6c5394bbd7cb9'
+RELEASE_KINDS = {'private-alpha', 'public-beta'}
 
 
 def run(args, cwd=REPO, env=None, capture=True):
@@ -110,6 +112,11 @@ def verify(directory, expected_certificate=None):
     cert = manifest['certificateSha256']
     if expected_certificate and cert != expected_certificate.lower():
         raise ValueError('Package certificate differs from the expected identity')
+    kind = manifest.get('releaseKind', 'private-alpha')
+    if kind not in RELEASE_KINDS or manifest.get('draftOnly') != (kind == 'private-alpha'):
+        raise ValueError('Release kind and draft-only policy disagree')
+    if kind == 'public-beta' and cert == DEVELOPMENT_CERTIFICATE:
+        raise ValueError('Public beta cannot use the development signing identity')
     inspection = inspect(directory / manifest['apk'], manifest['versionCode'], manifest['versionName'], cert)
     if inspection != (directory / 'apk-verification.txt').read_text():
         raise ValueError('Recorded APK verification differs from downloaded artifact')
@@ -158,7 +165,36 @@ def verify_ci_source(ci, commit):
                 raise ValueError('CI merge base is not contained in source; fetch/include it and retest before packaging')
 
 
+def release_title(name, kind):
+    return f'Textr {name} — ' + ('public beta' if kind == 'public-beta' else 'private testing')
+
+
+def release_notes(name, kind, changelog, commit, code, ci_url):
+    heading = release_title(name, kind)
+    common = (f'# {heading}\n\n{changelog}\n\nSource: `{commit}`. Version code {code}, Android 10/API 29+.\n\n'
+              f'Validated CI: {ci_url}\n\nAPK signature, manifest, notices and matching source were verified. '
+              'Release assets are checksum-verified after upload.\n\n')
+    if kind == 'public-beta':
+        return common + (
+            'This is Textr’s first production-signed APK. Development-signed private alphas and future '
+            'F-Droid-signed builds cannot be updated in place with it. Save needed edited drafts before '
+            'uninstalling an earlier installation; uninstalling removes local settings, references and '
+            'private recovery, while original files remain with their provider.\n\n'
+            'Physical file providers, spoken TalkBack behavior and foldable hardware have not been '
+            'validated. WebView can intermittently omit text or CSV cells from Android’s accessibility '
+            'tree; Textr provides a native source/table compatibility route. '
+            'See issues #56 and #59 for follow-up. F-Droid and Play publication are separate.\n')
+    return common + (
+        'This draft remains private. Existing releases are immutable; public publication and production-key '
+        'creation remain explicit owner actions. Standard F-Droid signing is documented separately.\n\n'
+        'Install over a previous alpha only when its certificate matches SIGNING.txt. Physical providers, '
+        'human TalkBack and foldables remain tracked separately.\n')
+
+
 def prepare(args):
+    kind = getattr(args, 'release_kind', 'private-alpha')
+    if kind not in RELEASE_KINDS:
+        raise ValueError('Unsupported release kind')
     if run(['git', 'status', '--porcelain']).strip():
         raise ValueError('Commit or isolate working changes before release preparation')
     commit = run(['git', 'rev-parse', args.ref + '^{commit}']).strip()
@@ -173,13 +209,16 @@ def prepare(args):
     if existing.returncode == 0 and run(['git', 'rev-parse', 'refs/tags/' + tag + '^{commit}']).strip() != commit:
         raise ValueError('Release tag exists on another commit; never repoint a release tag')
     plan = {'commit': commit, 'versionCode': code, 'versionName': name, 'tag': tag,
-            'previousVersionCode': args.previous_version_code, 'draftOnly': True}
+            'previousVersionCode': args.previous_version_code, 'releaseKind': kind,
+            'draftOnly': kind == 'private-alpha'}
     if args.dry_run:
         print(json.dumps(plan, indent=2)); return
     if not args.ci_run or not args.signing_properties or not args.expected_certificate or not args.output:
         raise ValueError('Packaging needs --ci-run, --signing-properties, --expected-certificate and --output')
     if not re.fullmatch(r'[a-fA-F0-9]{64}', args.expected_certificate):
         raise ValueError('Expected certificate must be a SHA-256 fingerprint without colons')
+    if kind == 'public-beta' and args.expected_certificate.lower() == DEVELOPMENT_CERTIFICATE:
+        raise ValueError('Public beta cannot use the development signing identity')
     ci = json.loads(run(['gh', 'api', f'repos/utrost/Textr/actions/runs/{args.ci_run}']))
     if ci['head_sha'] != commit or ci['conclusion'] != 'success' or ci.get('status') != 'completed' or ci.get('path') != '.github/workflows/ci.yml':
         raise ValueError('CI must have passed the Android workflow on the exact requested source commit')
@@ -229,7 +268,7 @@ def prepare(args):
         changelog = checkout / f'fastlane/metadata/android/en-US/changelogs/{code}.txt'
         if not changelog.is_file():
             raise ValueError('Committed English changelog is required for this version code')
-        notes = f"# Textr {name} — private testing draft\n\n" + changelog.read_text().strip() + f"\n\nSource: `{commit}`. Version code {code}, Android 10/API 29+.\n\nValidated CI: {plan['ciRun']}\n\nAPK signing/manifest/notices and exact version match verified. Downloaded assets are checksum-verified after upload. Existing releases are immutable. Public publication and production-key creation remain explicit owner actions; the selected standard F-Droid signing channel is documented separately.\n\nInstall over a previous alpha only when its certificate matches SIGNING.txt. Physical providers, human TalkBack and foldables remain tracked separately.\n"
+        notes = release_notes(name, kind, changelog.read_text().strip(), commit, code, plan['ciRun'])
         (package / 'RELEASE-NOTES.md').write_text(notes)
         (package / 'SHA256SUMS').write_text(''.join(digest(p) + '  ' + p.name + '\n' for p in sorted(package.iterdir())))
         verify(package, args.expected_certificate)
@@ -243,7 +282,7 @@ def prepare(args):
             run(['git', 'push', REMOTE, commit + ':refs/tags/' + tag])
         assets = [str(p) for p in sorted(output.iterdir())]
         run(['gh', 'release', 'create', tag, '--repo', 'utrost/Textr', '--draft', '--prerelease', '--verify-tag', '--target', commit,
-             '--title', f'Textr {name} — private testing', '--notes-file', output / 'RELEASE-NOTES.md', *assets])
+             '--title', release_title(name, kind), '--notes-file', output / 'RELEASE-NOTES.md', *assets])
         release = json.loads(run(['gh', 'release', 'view', tag, '--repo', 'utrost/Textr', '--json', 'isDraft,url']))
         if not release['isDraft']:
             raise ValueError('Uploaded release is unexpectedly public')
@@ -255,7 +294,7 @@ def prepare(args):
             for local in output.iterdir():
                 if digest(local) != digest(Path(temporary) / local.name):
                     raise ValueError('Downloaded bytes differ from locally verified artifact: ' + local.name)
-        print('Private draft and downloaded hashes verified: ' + release['url'])
+        print('Draft and downloaded hashes verified: ' + release['url'])
 
 
 def main():
@@ -267,6 +306,7 @@ def main():
     parser.add_argument('--expected-certificate')
     parser.add_argument('--output')
     parser.add_argument('--upload-draft', action='store_true')
+    parser.add_argument('--release-kind', choices=sorted(RELEASE_KINDS), default='private-alpha')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--verify-dir', type=Path)
     args = parser.parse_args()

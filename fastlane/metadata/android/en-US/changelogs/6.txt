@@ -1,0 +1,1 @@
+First public beta, signed with a new production key. Read, search and compare text files; preview Markdown, JSON, CSV and calendars; edit separate TXT/Markdown copies. Includes recent files, bookmarks, collections, English/German controls and an optional wide-screen sidebar.

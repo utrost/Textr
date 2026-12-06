@@ -31,7 +31,7 @@ Usage and limits: [editor](editing-copies.md), [comparison/export](comparison.md
 | Signing policy | **Standard F-Droid signing selected**. No owner production key needed. Development-signed alphas and F-Droid cannot update each other in place | #65 |
 | Optional Play | AAB path and listing/Data safety drafts prepared; account-specific declarations, signing and actual upload remain owner-dependent | #57 |
 | External F-Droid submission | Deferred pending eligibility, final review and authorization; no external request submitted | #66 |
-| Public APK | Public publication and production-key creation remain deferred | #13 |
+| Public APK | `v0.6-beta` / code 6 approved from current main; a new production key is held outside Git. Exact-source checks, verified draft and independent key backup precede publication | #13 |
 
 See [F-Droid preparation](fdroid/README.md), [Play readiness](store/readiness.md), [privacy](privacy.md) and [release signing](releasing.md). Standard F-Droid signing is a documented owner choice, not permission to publish the app.
 
