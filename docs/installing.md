@@ -1,6 +1,6 @@
 # Installing and opening files
 
-Textr supports Android 10 (API 29) and newer. The first public APK, `v0.6-beta`, is being prepared; download it from [GitHub Releases](https://github.com/utrost/Textr/releases) once published. Until then, use the [development build instructions](development.md). CI debug artifacts are development builds. The earlier 0.1–0.5 alpha releases are private testing drafts signed with a development key.
+Textr supports Android 10 (API 29) and newer. Download the production-signed [v0.6-beta APK](https://github.com/utrost/Textr/releases/download/v0.6-beta/Textr-0.6-beta.apk) and its [SHA-256 checksums](https://github.com/utrost/Textr/releases/download/v0.6-beta/SHA256SUMS) from the [public prerelease](https://github.com/utrost/Textr/releases/tag/v0.6-beta). CI debug artifacts are development builds. The earlier 0.1–0.5 alpha releases remain private testing drafts signed with a development key.
 
 ## Install a release APK
 
