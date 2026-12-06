@@ -1,6 +1,6 @@
 # Textr feature roadmap
 
-Updated 22 November 2026. Textr is an offline Android reader and inspector with explicit export and editing of separate copies. Originals remain unchanged. [Tracker #14](https://github.com/utrost/Textr/issues/14) links the live epics; [feature design and acceptance](feature-proposals.md) describes their scope.
+Updated 6 December 2026. Textr is an offline Android reader and inspector with explicit export and editing of separate copies. Originals remain unchanged. [Tracker #14](https://github.com/utrost/Textr/issues/14) links the live epics; [feature design and acceptance](feature-proposals.md) describes their scope.
 
 ## Delivered baseline
 
@@ -26,12 +26,12 @@ Usage and limits: [editor](editing-copies.md), [comparison/export](comparison.md
 | --- | --- | --- |
 | Privacy/contact | Policy and About link implemented; maintainer confirms **utrost** and public Textr issues as privacy/support contact | #53 |
 | Secret-free F-Droid build | Explicit unsigned non-debuggable release path, guarded owner-signing path and repeatable verification | #62 |
-| Listing metadata | Current English/German Fastlane text, icons, synthetic screenshots and version-code 5 changelogs | #63 |
+| Listing metadata | Current English/German Fastlane text, icons, synthetic screenshots and version-code 6 changelogs | #63 |
 | F-Droid recipe | Recipe lint and clean `v0.5-alpha` fdroidserver build/source/binary scans pass; unsigned APK properties verified | #64 |
 | Signing policy | **Standard F-Droid signing selected**. No owner production key needed. Development-signed alphas and F-Droid cannot update each other in place | #65 |
 | Optional Play | AAB path and listing/Data safety drafts prepared; account-specific declarations, signing and actual upload remain owner-dependent | #57 |
 | External F-Droid submission | Deferred pending eligibility, final review and authorization; no external request submitted | #66 |
-| Public APK | `v0.6-beta` / code 6 approved from current main; a new production key is held outside Git. Exact-source checks, verified draft and independent key backup precede publication | #13 |
+| Public APK | [v0.6-beta / code 6](https://github.com/utrost/Textr/releases/tag/v0.6-beta) published with a new production key, matching source, checksums and independent key backup | #13 |
 
 See [F-Droid preparation](fdroid/README.md), [Play readiness](store/readiness.md), [privacy](privacy.md) and [release signing](releasing.md). Standard F-Droid signing is a documented owner choice, not permission to publish the app.
 
@@ -40,6 +40,6 @@ See [F-Droid preparation](fdroid/README.md), [Play readiness](store/readiness.md
 - **Real-device beta #56:** physical document providers, denied/revoked grants in real workflows, human TalkBack spoken feedback and foldable display transitions. No physical device is available here; emulator results cannot close these checks.
 - **WebView accessibility #59:** native CSV/source fallback is included, but the intermittent omission of virtual nodes needs investigation across current WebView versions and actual human speech/navigation. A standalone Android fixture also reproduces omissions with fresh nodes, correct insets and native notifications; no claim that the bridge defect is fixed.
 - **Reliability epic #98:** software recovery is delivered; #56/#59 keep its acceptance scope open.
-- **Distribution epic #115:** feature automation can complete while external submission, account choices and publication remain separately open.
+- **Distribution epic #115:** the GitHub APK is public; F-Droid and Play submission remain separate work.
 
-Prioritize private-beta findings and the isolated WebView investigation over another broad feature batch. In-place editing, multiple recovery drafts and EPUB need explicit scope/privacy/resource decisions; PDF/DOCX, direct URL fetching and large/live logs remain outside this roadmap. There is no promised public-release date.
+Prioritize public-beta findings and the isolated WebView investigation over another broad feature batch. In-place editing, multiple recovery drafts and EPUB need explicit scope/privacy/resource decisions; PDF/DOCX, direct URL fetching and large/live logs remain outside this roadmap.

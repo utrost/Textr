@@ -1,6 +1,6 @@
 # Release signing
 
-The owner approved a first public beta on 6 December 2026. A new production signing identity is held outside Git; public publication waits for independent backup confirmation and exact-source validation. Earlier development-signed alpha drafts remain private and immutable. Signing support and same-key upgrades were previously validated with a disposable test identity; see [validation](validation.md).
+The [first public beta, v0.6-beta](https://github.com/utrost/Textr/releases/tag/v0.6-beta), was published on 6 December 2026. Its production signing identity is held outside Git; independent backup and exact-source validation were completed before publication. Earlier development-signed alpha drafts remain private and immutable. Signing support and same-key upgrades were also validated on a disposable emulator; see [validation](validation.md).
 
 Release APKs use an owner-controlled signing key. The repository and pull-request CI never contain a key or password. Debug APKs use Android's separate development key and cannot replace a release installation (or vice versa) unless signed by the same identity; uninstalling removes private settings/history.
 
@@ -87,7 +87,9 @@ Check `--help` for the complete interface. Packaging builds a temporary archive 
 
 `--release-kind public-beta` changes the draft title, notes and package metadata and refuses the known development certificate; the default private-alpha mode remains available for existing workflows. Add `--upload-draft` only after local verification. It creates a new draft prerelease, downloads its assets again, verifies them and compares every downloaded byte with the local package. It checks remote lightweight/annotated tags against the exact commit and, only for upload, creates a missing public source tag without force before requiring that tag for the draft. A failure leaves existing versions unchanged; a newly created source tag or draft may remain, so inspect it before retrying. This is not public publication. Version monotonicity compares against the explicit prior release code.
 
-For `v0.6-beta`, confirm an independent secure backup of both the production keystore and its credentials before changing the verified draft to public prerelease. Verify the public download, SHA-256 and signing certificate after publication. The production key is distinct from private-alpha and future standard F-Droid identities; switching channels requires reinstalling and loses local settings/recovery. Physical providers, human TalkBack and foldable hardware remain unverified beta limitations (#56); the WebView accessibility issue remains open (#59).
+For `v0.6-beta`, the owner confirmed an independent secure backup of both the production keystore and its credentials before the verified draft became a public prerelease. The public download, SHA-256, signing certificate, fresh installation and same-key upgrade were verified afterward. The production key is distinct from private-alpha and future standard F-Droid identities; switching channels requires reinstalling and loses local settings/recovery. Physical providers, human TalkBack and foldable hardware remain unverified beta limitations (#56); the WebView accessibility issue remains open (#59).
+
+[Public beta validation record](validation-public-beta.md) lists the exact source, CI attempt history, asset hashes and emulator checks.
 
 
 ## Verified private 0.5-alpha candidate

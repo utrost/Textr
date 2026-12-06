@@ -6,4 +6,4 @@ This beta contains the reader, copy editor, comparison, collections and format w
 
 Physical document providers, spoken TalkBack behavior and foldable hardware remain unverified. Some WebView versions intermittently omit text or CSV cells from Android's accessibility tree; Textr provides a native source/table compatibility route. See [#56](https://github.com/utrost/Textr/issues/56) and [#59](https://github.com/utrost/Textr/issues/59). F-Droid and Play publication are separate.
 
-The public APK, source archive, checksum and certificate record will appear together on [GitHub Releases](https://github.com/utrost/Textr/releases) after verification and independent backup of the production key and credentials.
+The [public prerelease](https://github.com/utrost/Textr/releases/tag/v0.6-beta) includes the [APK](https://github.com/utrost/Textr/releases/download/v0.6-beta/Textr-0.6-beta.apk), matching source archive, checksums and certificate record. The production key and credentials were backed up independently before publication.
