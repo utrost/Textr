@@ -274,6 +274,8 @@ class ReaderUxTest {
         // the viewport now that the supported formats require scrolling.
         androidx.test.uiautomator.UiScrollable(androidx.test.uiautomator.UiSelector().className("android.widget.ListView"))
             .scrollIntoView(androidx.test.uiautomator.UiSelector().text(format))
+        // UiScrollable can return while the list still coasts; a tap then only stops it.
+        Thread.sleep(1000)
         click(format)
         // Input injection may return before the selection callback runs on API 29.
         // Wait for the picker to close so ready() cannot accept the previous page.
