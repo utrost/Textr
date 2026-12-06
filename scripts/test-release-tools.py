@@ -36,7 +36,7 @@ class ReleaseGuards(unittest.TestCase):
         self.sha = self.git('rev-parse', 'HEAD').strip()
         self.args = argparse.Namespace(ref=self.sha, previous_version_code=4, dry_run=True,
                                        ci_run=123, signing_properties=None, expected_certificate=None,
-                                       output=None, upload_draft=False)
+                                       output=None, upload_draft=False, release_kind='private-alpha')
 
     def tearDown(self):
         self.routed.stop()
@@ -53,6 +53,29 @@ class ReleaseGuards(unittest.TestCase):
         plan = json.loads(result.getvalue())
         self.assertEqual((self.sha, 5, 'v0.5-alpha', True), (plan['commit'], plan['versionCode'], plan['tag'], plan['draftOnly']))
         self.assertFalse((self.root / 'build').exists())
+
+    def test_public_beta_plan_and_notes_are_distinct_from_private_drafts(self):
+        self.args.release_kind = 'public-beta'
+        result = io.StringIO()
+        with contextlib.redirect_stdout(result):
+            release.prepare(self.args)
+        plan = json.loads(result.getvalue())
+        self.assertEqual('public-beta', plan['releaseKind'])
+        self.assertFalse(plan['draftOnly'])
+        notes = release.release_notes('0.6-beta', 'public-beta', 'Changes.', self.sha, 6, 'https://example.invalid/ci')
+        self.assertIn('production-signed APK', notes)
+        self.assertIn('have not been validated', notes)
+        self.assertNotIn('private testing', notes)
+        self.assertIn('This draft remains private', release.release_notes('0.5-alpha', 'private-alpha', 'Changes.', self.sha, 5, 'https://example.invalid/ci'))
+
+    def test_public_beta_rejects_development_certificate_before_network_or_build(self):
+        self.args.release_kind = 'public-beta'
+        self.args.dry_run = False
+        self.args.signing_properties = '/not/read'
+        self.args.expected_certificate = release.DEVELOPMENT_CERTIFICATE
+        self.args.output = '/not/written'
+        with self.assertRaisesRegex(ValueError, 'development signing identity'):
+            release.prepare(self.args)
 
     def test_dirty_checkout_is_refused(self):
         (self.root / 'uncommitted.txt').write_text('fixture')
