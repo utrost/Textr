@@ -60,7 +60,7 @@ class HtmlReadingDeviceTest {
             scenario.onActivity { it.findViewById<EditText>(R.id.search_query).setText("RUN_SCRIPT_SENTINEL") }
             await { text(scenario, R.id.search_count) == context.getString(R.string.no_matches) }
             clickDescription(context.getString(R.string.close_search))
-            clickDescription(context.getString(R.string.more_options)); click(context.getString(R.string.outline))
+            clickDescription(context.getString(R.string.more_options)); menuItem(context.getString(R.string.outline))
             val heading = device.wait(Until.findObject(By.textContains("Second section")), 5000)
             assertNotNull("Converted heading is in native outline", heading); heading!!.click(); ready(scenario)
             scenario.recreate(); ready(scenario)
@@ -142,6 +142,15 @@ class HtmlReadingDeviceTest {
     private fun click(value: String) {
         val node = device.wait(Until.findObject(By.text(value)), 5000)
         assertNotNull(value, node); node!!.click(); device.waitForIdle()
+    }
+    private fun menuItem(value: String) {
+        val selector = By.text(value)
+        repeat(12) {
+            device.findObject(selector)?.let { it.click(); device.waitForIdle(); return }
+            device.findObject(By.clazz(android.widget.ListView::class.java))?.scroll(androidx.test.uiautomator.Direction.DOWN, 0.65f)
+            device.waitForIdle()
+        }
+        fail("Menu item: $value")
     }
     private fun clickDescription(value: String) {
         val node = device.wait(Until.findObject(By.desc(value)), 5000)

@@ -215,9 +215,15 @@ class EverydayReadingDeviceTest {
         val popup = device.wait(Until.findObject(By.clazz(android.widget.ListView::class.java)), 3000)
         assertNotNull("Native options menu", popup)
         val selector = By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(label), 2))
-        val item = popup!!.findObject(selector) ?: popup.scrollUntil(Direction.DOWN, Until.findObject(selector))
-        assertNotNull("Menu item: $label", item)
-        item!!.click(); device.waitForIdle()
+        // PopupMenu grows as reader actions are added. Reacquire its list after
+        // each gesture; scrollUntil can stop before the last visible row on API 29.
+        repeat(12) {
+            device.findObject(selector)?.let { it.click(); device.waitForIdle(); return }
+            val list = device.findObject(By.clazz(android.widget.ListView::class.java)) ?: return@repeat
+            list.scroll(Direction.DOWN, 0.65f)
+            device.waitForIdle()
+        }
+        fail("Menu item: $label")
     }
     private fun click(text: String) = click(By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(text), 2)))
     private fun click(selector: BySelector) {

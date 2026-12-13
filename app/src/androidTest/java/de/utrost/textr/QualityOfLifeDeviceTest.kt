@@ -84,7 +84,9 @@ class QualityOfLifeDeviceTest {
             scenario.onActivity { it.findViewById<WebView>(R.id.reader).scrollTo(0, 500) }
             val before = scroll(scenario)
             menu(R.string.go_to_line)
-            device.findObject(By.clazz(EditText::class.java)).text = "400"
+            val field = device.wait(Until.findObject(By.clazz(EditText::class.java)), 5000)
+            assertNotNull("Go to line field", field)
+            field!!.text = "400"
             click(R.string.go); ready(scenario)
             await { scroll(scenario) > before + 1000 }
             val destination = scroll(scenario)
