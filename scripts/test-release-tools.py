@@ -94,6 +94,15 @@ class ReleaseGuards(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'development signing identity'):
                 release.prepare(self.args)
 
+    def test_stable_release_rejects_a_different_production_certificate(self):
+        self.args.release_kind = 'public-stable'
+        self.args.dry_run = False
+        self.args.signing_properties = '/not/read'
+        self.args.expected_certificate = 'a' * 64
+        self.args.output = '/not/written'
+        with self.assertRaisesRegex(ValueError, 'published beta signing identity'):
+            release.prepare(self.args)
+
     def test_dirty_checkout_is_refused(self):
         (self.root / 'uncommitted.txt').write_text('fixture')
         with self.assertRaisesRegex(ValueError, 'working changes'):

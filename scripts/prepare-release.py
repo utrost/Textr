@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 APP_ID = 'de.utrost.textr'
 REMOTE = 'https://github.com/utrost/Textr.git'
 DEVELOPMENT_CERTIFICATE = '35cb98bd5bb72616db4af92d9032865582c00b0b0b61143867f6c5394bbd7cb9'
+PUBLIC_BETA_CERTIFICATE = 'c1d77da2ee71aa6237a2e5edbde09abf399d1613185a3e28a5c607ed531e7ce6'
 RELEASE_KINDS = {'private-alpha', 'public-beta', 'public-stable'}
 PUBLIC_KINDS = {'public-beta', 'public-stable'}
 
@@ -118,6 +119,8 @@ def verify(directory, expected_certificate=None):
         raise ValueError('Release kind and draft-only policy disagree')
     if kind in PUBLIC_KINDS and cert == DEVELOPMENT_CERTIFICATE:
         raise ValueError('Public release cannot use the development signing identity')
+    if kind == 'public-stable' and cert != PUBLIC_BETA_CERTIFICATE:
+        raise ValueError('Stable release must retain the published beta signing identity')
     inspection = inspect(directory / manifest['apk'], manifest['versionCode'], manifest['versionName'], cert)
     if inspection != (directory / 'apk-verification.txt').read_text():
         raise ValueError('Recorded APK verification differs from downloaded artifact')
@@ -238,6 +241,8 @@ def prepare(args):
         raise ValueError('Expected certificate must be a SHA-256 fingerprint without colons')
     if kind in PUBLIC_KINDS and args.expected_certificate.lower() == DEVELOPMENT_CERTIFICATE:
         raise ValueError('Public release cannot use the development signing identity')
+    if kind == 'public-stable' and args.expected_certificate.lower() != PUBLIC_BETA_CERTIFICATE:
+        raise ValueError('Stable release must retain the published beta signing identity')
     ci = json.loads(run(['gh', 'api', f'repos/utrost/Textr/actions/runs/{args.ci_run}']))
     if ci['head_sha'] != commit or ci['conclusion'] != 'success' or ci.get('status') != 'completed' or ci.get('path') != '.github/workflows/ci.yml':
         raise ValueError('CI must have passed the Android workflow on the exact requested source commit')
