@@ -22,7 +22,7 @@ Usage and limits: [editor](editing-copies.md), [comparison/export](comparison.md
 
 ## Reader convenience follow-up
 
-The development branch implements [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. These actions are **not in the published v0.6-beta APK**. [Usage](quality-of-life.md) and [physical tablet validation](validation-tablet.md) record behavior and limits. Merge/CI acceptance is tracked in the implementation PR.
+The current source implements [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. These actions are **not in the published v0.6-beta APK**. [Usage](quality-of-life.md), [physical tablet validation](validation-tablet.md), and the [implementation PR](https://github.com/utrost/Textr/pull/146) record behavior, limits, and CI evidence.
 
 ## Distribution preparation
 
