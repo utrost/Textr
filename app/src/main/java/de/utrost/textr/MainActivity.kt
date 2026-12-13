@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
     private var pendingBookmark: Bookmark? = null
     private var pickerBookmark: Bookmark? = null
     private lateinit var readingProgress: TextView
-    private var lineNumbers = false
+    private var lineNumbers = true
     private var targetLine = 0
     private var anchor: String? = null
     private var sourceMatch: SourceMatch? = null
@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
             else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         applyReadingProfile()
-        lineNumbers = preferences.getBoolean("lineNumbers", false)
+        lineNumbers = preferences.getBoolean("lineNumbers", true)
         repository = DocumentRepository(applicationContext)
         repository.setBookmarkReferences(bookmarks.entries().map { it.uri }.toSet())
         if (session.openDocuments == null) session.openDocuments = OpenDocuments(applicationContext)
@@ -1878,7 +1878,12 @@ class MainActivity : ComponentActivity() {
             fonts.setSelection(defaults.font.ordinal)
             spacingControl.progress = (defaults.lineSpacing - 120) / 10
         }.apply { id = R.id.reset_document_reading })
-        val numbers = CheckBox(this).apply { text = getString(R.string.line_numbers); isChecked = lineNumbers; minimumHeight = dp(48) }
+        val numbers = CheckBox(this).apply {
+            id = R.id.source_line_numbers
+            setText(R.string.line_numbers)
+            isChecked = lineNumbers
+            minimumHeight = dp(48)
+        }
         body.addView(numbers)
         val awake = CheckBox(this).apply { id = R.id.keep_awake; setText(R.string.keep_awake); isChecked = preferences.getBoolean("keepAwake", false) }
         body.addView(awake)

@@ -36,6 +36,22 @@ class ReadingProfileDeviceTest {
     }
     @After fun cleanup() = clean()
 
+    @Test fun sourceLineNumbersStartEnabledAndRememberAnExplicitOptOut() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            settings(scenario) { root ->
+                val numbers = root.findViewById<CheckBox>(R.id.source_line_numbers)
+                assertTrue("Source line numbers are enabled on a fresh install", numbers.isChecked)
+                numbers.isChecked = false
+            }
+            assertTrue(preferences.contains("lineNumbers"))
+            assertFalse(preferences.getBoolean("lineNumbers", true))
+            scenario.recreate()
+            settings(scenario) { root ->
+                assertFalse(root.findViewById<CheckBox>(R.id.source_line_numbers).isChecked)
+            }
+        }
+    }
+
     @Test fun documentOverrideSurvivesSwitchingRecreationAndMetadataReloadThenResets() {
         ReadingProfile(17, true, ReadingFont.SANS, 150).save(preferences)
         ActivityScenario.launch<MainActivity>(intent("sample.md")).use { scenario ->
