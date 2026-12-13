@@ -12,7 +12,7 @@ Textr is an offline text reader for Android 10 and newer. Open a file from the s
 
 - Read everyday text, logs, configuration files, Markdown, JSON/JSONL, CSV, calendars and source code up to **5 MiB**. [Supported formats and limits](docs/formats.md)
 - Search and copy text; switch between plain text, highlighting and available previews. Adjust fonts, wrapping and light/dark appearance.
-- Reopen recent files, save bookmarks and organize file references in collections. An optional sidebar uses wide tablet or foldable screens.
+- Continue from a saved position, save bookmarks and organize file references in collections. An optional sidebar uses wide tablet or foldable screens.
 - Compare two sources, export an exact patch, or edit and save a separate TXT/Markdown copy. [Editing and recovery](docs/editing-copies.md)
 - Use English or German controls and offline help. No account, ads, analytics or app network permission.
 
@@ -26,7 +26,7 @@ The public APK uses a **new signing key**. It cannot update the development-sign
 
 Textr processes documents on your device. It keeps recent-file references and reading settings locally; explicit copy editing keeps one private recovery draft until you save or discard it. External document providers can independently use the network, and tapped links open in another app. [Privacy policy](docs/privacy.md)
 
-The beta has emulator validation on Android 10 and 16. Physical providers, spoken TalkBack behavior and foldable hardware have not been validated. Some WebView versions intermittently omit text or CSV cells from Android's accessibility tree; Textr offers a native source/table compatibility route. [Known issue](https://github.com/utrost/Textr/issues/59) · [Beta validation](docs/validation-public-beta.md)
+The published beta has emulator validation on Android 10 and 16. The current development source has additional [Lenovo tablet checks](docs/validation-tablet.md); physical providers, spoken TalkBack behavior and foldable hardware still need acceptance. WebView 147 on that tablet intermittently omits text or CSV cells from Android's accessibility tree; Textr offers a native source/table compatibility route. [Known issue](https://github.com/utrost/Textr/issues/59) · [Beta validation](docs/validation-public-beta.md)
 
 ## Build and contribute
 

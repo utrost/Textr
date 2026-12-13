@@ -1,6 +1,6 @@
 # Textr feature roadmap
 
-Updated 6 December 2026. Textr is an offline Android reader and inspector with explicit export and editing of separate copies. Originals remain unchanged. [Tracker #14](https://github.com/utrost/Textr/issues/14) links the live epics; [feature design and acceptance](feature-proposals.md) describes their scope.
+Updated 13 December 2026. Textr is an offline Android reader and inspector with explicit export and editing of separate copies. Originals remain unchanged. [Tracker #14](https://github.com/utrost/Textr/issues/14) links the live epics; [feature design and acceptance](feature-proposals.md) describes their scope.
 
 ## Delivered baseline
 
@@ -20,6 +20,10 @@ The ten remaining feature/automation implementations are delivered in [PR #127](
 
 Usage and limits: [editor](editing-copies.md), [comparison/export](comparison.md), [collections](collections.md), [formats](formats.md), [release tools](releasing.md). [Validation record](validation-roadmap-completion.md) distinguishes completed checks from pending acceptance.
 
+## Reader convenience follow-up
+
+The development branch implements [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. These actions are **not in the published v0.6-beta APK**. [Usage](quality-of-life.md) and [physical tablet validation](validation-tablet.md) record behavior and limits. Merge/CI acceptance is tracked in the implementation PR.
+
 ## Distribution preparation
 
 | Work | Current state | Tracking |
@@ -37,8 +41,8 @@ See [F-Droid preparation](fdroid/README.md), [Play readiness](store/readiness.md
 
 ## Remaining acceptance
 
-- **Real-device beta #56:** physical document providers, denied/revoked grants in real workflows, human TalkBack spoken feedback and foldable display transitions. No physical device is available here; emulator results cannot close these checks.
-- **WebView accessibility #59:** native CSV/source fallback is included, but the intermittent omission of virtual nodes needs investigation across current WebView versions and actual human speech/navigation. A standalone Android fixture also reproduces omissions with fresh nodes, correct insets and native notifications; no claim that the bridge defect is fixed.
+- **Real-device beta #56:** a Lenovo Android 15 tablet now supports synthetic physical checks. Real-provider slow/offline/revoked workflows, human TalkBack spoken feedback and Magic V6 foldable display transitions remain open.
+- **WebView accessibility #59:** native CSV/source fallback is included, but the intermittent omission of virtual nodes also reproduces on physical WebView 147 (37/120 observations in the independent fixture). Actual human speech/navigation and root-cause work remain open; no bridge fix is claimed.
 - **Reliability epic #98:** software recovery is delivered; #56/#59 keep its acceptance scope open.
 - **Distribution epic #115:** the GitHub APK is public; F-Droid and Play submission remain separate work.
 

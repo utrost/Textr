@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
     private var work: Future<*>? = null
     private var cancellation: CancellationSignal? = null
     private var generation = 0
+    private var layoutTimeout: Runnable? = null
     private lateinit var repository: DocumentRepository
     private val preferences by lazy { getSharedPreferences("reading", MODE_PRIVATE) }
     private lateinit var root: LinearLayout
@@ -390,11 +391,17 @@ class MainActivity : ComponentActivity() {
     private fun cancelWork() {
         (webView as? ReaderWebView)?.cancelFindRestore()
         generation++
+        stopLayoutTimeout()
         stopSlowLoading()
         cancellation?.cancel()
         cancellation = null
         work?.cancel(true)
         sharing = false
+    }
+
+    private fun stopLayoutTimeout() {
+        layoutTimeout?.let(undoHandler::removeCallbacks)
+        layoutTimeout = null
     }
 
     private fun clearContent(stopLoading: Boolean = true) {
@@ -441,6 +448,16 @@ class MainActivity : ComponentActivity() {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(24), dp(24), dp(24)) }
         body.addView(TextView(this).apply { text = getString(R.string.home_description); textSize = 18f; setTextColor(foreground()) })
         body.addView(button(R.string.open_file) { openPicker() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24); bottomMargin = dp(32) })
+        val latest = repository.recentFiles().maxByOrNull { it.openedAt }
+        if (latest != null) body.addView(button(R.string.continue_reading) { openDocument(Uri.parse(latest.uri)) }.apply {
+            id = R.id.continue_reading
+            text = getString(R.string.continue_reading_named, latest.name,
+                latest.reading.percent?.let { getString(R.string.continue_reading_percent, it) } ?: getString(R.string.continue_reading_saved))
+            isAllCaps = false
+            contentDescription = text
+            maxLines = 3
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
         resumeDraftButton = button(R.string.editor_resume) { startActivity(Intent(this, EditorActivity::class.java)) }.apply {
             id = R.id.editor_resume; visibility = if (EditDraftStore(this@MainActivity).exists()) View.VISIBLE else View.GONE
         }
@@ -550,6 +567,8 @@ class MainActivity : ComponentActivity() {
                 val ready = document != null && webView?.tag == true
                 item(R.string.copy_all, ready) { copyAll() }
                 item(R.string.previous_position, ready && session.navigation.hasPrevious(documentKey())) { previousPosition() }
+                item(R.string.next_position, ready && session.navigation.hasNext(documentKey())) { nextPosition() }
+                item(if (wrap) R.string.wrap_current_on else R.string.wrap_current_off, ready) { toggleWrap() }
                 if (document?.source?.kind == FileKind.HTML) item(R.string.copy_markdown, ready && document?.convertedMarkdown != null) {
                     document?.convertedMarkdown?.let { copyText(it, R.string.copy_markdown) }
                 }
@@ -574,6 +593,7 @@ class MainActivity : ComponentActivity() {
                     item(R.string.csv_options, ready) { showCsvOptions() }
                 }
                 item(R.string.add_bookmark, ready && currentUri != null && !(document?.source?.kind == FileKind.CSV && mode == DisplayMode.PREVIEW)) { addBookmark() }
+                item(R.string.collection_add_current, ready && currentUri != null) { addCurrentToCollection() }
                 if (mode != DisplayMode.PREVIEW) item(R.string.go_to_line, ready) { showGoToLine() }
                 if (mode == DisplayMode.PREVIEW && document?.headings?.isNotEmpty() == true) item(R.string.outline, ready) { showOutline() }
             } else if (repository.recentFiles().isNotEmpty()) {
@@ -805,7 +825,7 @@ class MainActivity : ComponentActivity() {
         if (outputs.busy || webView?.tag != true) return
         val sourceUri = currentUri?.toString()
         val leaf = prepared.source.name.substringAfterLast('/').substringAfterLast('\\')
-        val name = leaf.substringBeforeLast('.', leaf).replace(Regex("[\\p{Cntrl}/\\\\]"), "_").take(120).ifBlank { "document" } + ".md"
+        val name = SuggestedFilename.markdown(leaf)
         AlertDialog.Builder(this).setTitle(R.string.html_export).setMessage(R.string.html_export_help)
             .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.choose_destination) { _, _ ->
                 if (!canInteract() || outputs.busy) return@setPositiveButton
@@ -814,6 +834,44 @@ class MainActivity : ComponentActivity() {
                 catch (_: ActivityNotFoundException) { outputs.pickerUnavailable() }
                 catch (_: SecurityException) { outputs.pickerUnavailable() }
             }.create().present()
+    }
+
+    private fun addCurrentToCollection() {
+        val uri = currentUri?.toString() ?: return
+        val name = document?.source?.name ?: return
+        val store = ReadingCollections(this)
+        val entries = store.entries()
+        val choices = entries.map { it.name } + getString(R.string.collection_create)
+        AlertDialog.Builder(this).setTitle(R.string.collection_add_current)
+            .setItems(choices.toTypedArray()) { _, index ->
+                val member = CollectionMember(uri, name)
+                if (index < entries.size) {
+                    val target = entries[index]
+                    if (target.members.any { it.uri == uri }) Toast.makeText(this, R.string.collection_already_added, Toast.LENGTH_SHORT).show()
+                    else if (!store.add(target.id, member)) Toast.makeText(this, R.string.collection_limit, Toast.LENGTH_LONG).show()
+                    else Toast.makeText(this, R.string.collection_added, Toast.LENGTH_SHORT).show()
+                } else {
+                    val field = EditText(this).apply {
+                        isSingleLine = true
+                        hint = getString(R.string.collection_name)
+                        contentDescription = hint
+                        filters = arrayOf(android.text.InputFilter.LengthFilter(ReadingCollections.MAX_NAME))
+                    }
+                    val dialog = AlertDialog.Builder(this).setTitle(R.string.collection_create).setView(field)
+                        .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.done, null).create().present()
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        val id = store.create(field.text.toString())
+                        if (id == null) field.error = getString(R.string.collection_limit)
+                        else if (!store.add(id, member)) {
+                            store.delete(id)
+                            field.error = getString(R.string.collection_limit)
+                        } else {
+                            dialog.dismiss()
+                            Toast.makeText(this, R.string.collection_added, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }.setNegativeButton(R.string.cancel, null).create().present()
     }
 
     private fun showOutputStatus(status: OutputStatus) {
@@ -1152,6 +1210,11 @@ class MainActivity : ComponentActivity() {
                 showLoadingControls(R.string.laying_out)
                 // Stream in-memory content rather than embedding multi-MiB text in a data URL.
                 view.loadUrl(view.documentUrl)
+                // A failed WebView sandbox can intercept the page but never finish it.
+                // Keep slow large documents supported while bounding the wait.
+                layoutTimeout = Runnable {
+                    if (request == generation && webView === view && view.tag != true && canInteract()) showRenderRecovery()
+                }.also { undoHandler.postDelayed(it, if (prepared.source.bytes <= 256 * 1024) 25_000 else 120_000) }
                 if (prepared.notice != PreviewNotice.NONE) {
                     Toast.makeText(this, if (prepared.notice == PreviewNotice.MARKDOWN_LIMIT) R.string.markdown_limit
                         else if (prepared.notice == PreviewNotice.HTML_LIMIT) R.string.html_limit
@@ -1365,6 +1428,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                         pendingScroll = view.scrollY
                                         view.tag = true
+                                        stopLayoutTimeout()
                                         updateScreenAwake()
                                         updateProgress()
                                         modeButton.isEnabled = (document?.modes?.size ?: 0) > 1
@@ -1961,7 +2025,9 @@ class MainActivity : ComponentActivity() {
     private fun rememberReading(position: Int = checkpointPosition()) {
         val view = webView ?: return
         if (document != null && view.tag == true) {
-            val reading = ReadingState(mode, position.coerceAtLeast(0), formatOverride, encodingOverride, csvOptions, readingProfile)
+            val percent = if (document?.source?.kind == FileKind.CSV && mode == DisplayMode.PREVIEW) null
+                else (readingFraction() * 100).toInt().coerceIn(0, 100)
+            val reading = ReadingState(mode, position.coerceAtLeast(0), formatOverride, encodingOverride, csvOptions, readingProfile, percent)
             session.original?.let { original ->
                 session.returnState = ReaderReturnState(document!!, original, currentUri?.toString(), reading,
                     searchField.text.toString().take(1000), searchRow.visibility == View.VISIBLE, pendingGrantFlags)
@@ -1990,15 +2056,23 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun documentKey() = currentUri?.toString() ?: "shared-text"
+    private fun currentPosition() = NavigationPosition(mode, readerPosition(), searchField.text.toString().take(SourceSearch.MAX_QUERY),
+        searchRow.visibility == View.VISIBLE, openDocuments.entries.find { it.key == documentKey() }?.sourceSearch ?: SourceSearchOptions())
     private fun rememberPosition() {
         if (document == null || webView?.tag != true) return
-        session.navigation.push(documentKey(), NavigationPosition(mode, readerPosition(), searchField.text.toString().take(SourceSearch.MAX_QUERY),
-            searchRow.visibility == View.VISIBLE, openDocuments.entries.find { it.key == documentKey() }?.sourceSearch ?: SourceSearchOptions()))
+        session.navigation.push(documentKey(), currentPosition())
     }
     private fun findNext(forward: Boolean) { rememberPosition(); (webView as? ReaderWebView)?.cancelFindRestore(); webView?.findNext(forward) }
     private fun previousPosition() {
+        val position = session.navigation.back(documentKey(), currentPosition()) ?: return
+        restorePosition(position)
+    }
+    private fun nextPosition() {
+        val position = session.navigation.next(documentKey(), currentPosition()) ?: return
+        restorePosition(position)
+    }
+    private fun restorePosition(position: NavigationPosition) {
         val prepared = document ?: return
-        val position = session.navigation.pop(documentKey()) ?: return
         mode = position.mode.takeIf { it in prepared.modes } ?: prepared.defaultMode
         anchor = null; sourceMatch = null; targetLine = 0
         pendingScroll = position.scroll
@@ -2008,6 +2082,15 @@ class MainActivity : ComponentActivity() {
         searchField.setText(position.query)
         searchRow.visibility = if (position.searching) View.VISIBLE else View.GONE
         openDocuments.entries.find { it.key == documentKey() }?.sourceSearch = position.sourceSearch
+        render()
+    }
+    private fun toggleWrap() {
+        if (document == null || webView?.tag != true) return
+        val scroll = readerPosition()
+        readingProfile = (readingProfile ?: ReadingProfile.defaults(preferences)).copy(wrap = !wrap)
+        applyReadingProfile()
+        rememberReading(scroll)
+        pendingScroll = scroll
         render()
     }
     private fun reopenClosed() {

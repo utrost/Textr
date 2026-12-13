@@ -33,7 +33,66 @@ class QualityOfLifeDeviceTest {
     @Before fun reset() {
         context.getSharedPreferences("open_documents", 0).edit().clear().commit()
         context.getSharedPreferences("reading", 0).edit().clear().commit()
+        ReadingCollections(context).clear()
         repository.setSessionReferences(emptySet()); repository.clear()
+    }
+    @Test fun homeContinuesMostRecentDocumentAtSavedPosition() {
+        launch("continue.txt", "Reading line\n".repeat(500)).use { scenario ->
+            ready(scenario)
+            scenario.onActivity { it.findViewById<WebView>(R.id.reader).scrollTo(0, 900) }
+            val saved = scroll(scenario)
+            device.findObject(By.desc(context.getString(R.string.back_to_files))).click()
+            val continueButton = device.wait(Until.findObject(By.res(context.packageName, "continue_reading")), 5000)
+            assertNotNull(continueButton)
+            assertTrue(continueButton!!.text.contains("continue.txt"))
+            assertNotNull(repository.readingState(uri("continue.txt")).percent)
+            continueButton.click(); ready(scenario)
+            await { kotlin.math.abs(scroll(scenario) - saved) <= 5 }
+            repository.remove(uri("continue.txt").toString())
+            device.findObject(By.desc(context.getString(R.string.back_to_files))).click()
+            assertFalse(device.hasObject(By.res(context.packageName, "continue_reading")))
+        }
+    }
+    @Test fun menuWrapTogglePersistsOnlyForThisDocument() {
+        launch("wrap.txt", "long line ".repeat(300)).use { scenario ->
+            ready(scenario)
+            assertTrue(ReadingProfile.defaults(context.getSharedPreferences("reading", 0)).wrap)
+            menu(R.string.wrap_current_on); ready(scenario)
+            assertEquals(false, repository.readingState(uri("wrap.txt")).profile?.wrap)
+            assertTrue(ReadingProfile.defaults(context.getSharedPreferences("reading", 0)).wrap)
+            scenario.recreate(); ready(scenario)
+            menu(R.string.wrap_current_off); ready(scenario)
+            assertEquals(true, repository.readingState(uri("wrap.txt")).profile?.wrap)
+        }
+    }
+    @Test fun readerAddsCurrentDocumentToNewCollectionWithoutDuplicates() {
+        launch("collect.txt", "A saved document").use { scenario ->
+            ready(scenario)
+            menu(R.string.collection_add_current)
+            click(R.string.collection_create)
+            device.findObject(By.clazz(EditText::class.java)).text = "Favorites"
+            click(R.string.done)
+            await { ReadingCollections(context).entries().singleOrNull()?.members?.singleOrNull()?.uri == uri("collect.txt").toString() }
+            menu(R.string.collection_add_current)
+            click("Favorites")
+            assertEquals(1, ReadingCollections(context).entries().single().members.size)
+        }
+    }
+    @Test fun nextPositionReturnsToJumpDestination() {
+        launch("forward.txt", "Line\n".repeat(500)).use { scenario ->
+            ready(scenario)
+            scenario.onActivity { it.findViewById<WebView>(R.id.reader).scrollTo(0, 500) }
+            val before = scroll(scenario)
+            menu(R.string.go_to_line)
+            device.findObject(By.clazz(EditText::class.java)).text = "400"
+            click(R.string.go); ready(scenario)
+            await { scroll(scenario) > before + 1000 }
+            val destination = scroll(scenario)
+            menu(R.string.previous_position); ready(scenario)
+            await { kotlin.math.abs(scroll(scenario) - before) <= 5 }
+            menu(R.string.next_position); ready(scenario)
+            await { kotlin.math.abs(scroll(scenario) - destination) <= 5 }
+        }
     }
     @Test fun recentFiltersCombineAndSurviveRecreation() {
         repository.remember(uri("README"), "README", FileKind.MARKDOWN)
@@ -237,7 +296,9 @@ class QualityOfLifeDeviceTest {
     private fun scroll(scenario: ActivityScenario<MainActivity>): Int { var value = 0; scenario.onActivity { value = it.findViewById<WebView>(R.id.reader).scrollY }; return value }
     private fun ready(scenario: ActivityScenario<MainActivity>) = await { var ready = false; scenario.onActivity { ready = it.findViewById<WebView>(R.id.reader)?.tag == true }; ready }
     private fun menu(label: Int) {
-        device.findObject(By.desc(context.getString(R.string.more_options))).click()
+        val more = device.wait(Until.findObject(By.desc(context.getString(R.string.more_options))), 5000)
+        assertNotNull("Reader menu after dialog", more)
+        more!!.click()
         val selector = By.text(context.getString(label))
         assertNotNull(device.wait(Until.findObject(By.clazz(ListView::class.java)), 5000))
         repeat(12) {
@@ -247,8 +308,11 @@ class QualityOfLifeDeviceTest {
         fail("Missing menu ${context.getString(label)}")
     }
     private fun click(label: Int) {
-        val item = device.wait(Until.findObject(By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(context.getString(label)), 2))), 5000)
-        assertNotNull(context.getString(label), item); item!!.click(); device.waitForIdle()
+        click(context.getString(label))
+    }
+    private fun click(label: String) {
+        val item = device.wait(Until.findObject(By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(label), 2))), 5000)
+        assertNotNull(label, item); item!!.click(); device.waitForIdle()
     }
     private fun await(condition: () -> Boolean) {
         val deadline = System.nanoTime() + 20_000_000_000L
