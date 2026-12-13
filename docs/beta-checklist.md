@@ -1,6 +1,6 @@
 # Physical beta checklist
 
-[#56](https://github.com/utrost/Textr/issues/56) is open. No physical device is connected, and no physical TalkBack speech or Magic V6 validation is claimed. Emulator results are documented separately.
+[#56](https://github.com/utrost/Textr/issues/56) is open. A Lenovo Android 15 tablet is available for synthetic physical-device checks; [results](validation-tablet.md) include a Downloads picker open and 5 MiB benchmarks. Human TalkBack speech, Magic V6 hardware and broader real-provider validation are still pending.
 
 For each session record commit/APK checksum, device model, Android version, WebView version, provider app/version, locale, system font size and navigation mode. Use synthetic documents and keep findings separate from expectations.
 

@@ -511,7 +511,15 @@ class ReleasePolishTest {
     private fun click(selector: BySelector) {
         var node = device.wait(Until.findObject(selector), 4000)
         if (node == null) node = device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.findObject(selector))
-        assertNotNull("Missing $selector", node); node!!.click(); device.waitForIdle()
+        assertNotNull("Missing $selector", node)
+        try { node!!.click() }
+        catch (_: androidx.test.uiautomator.StaleObjectException) {
+            // A re-render can replace the popup row after discovery but before tap.
+            val fresh = device.wait(Until.findObject(selector), 4000)
+            assertNotNull("Missing refreshed $selector", fresh)
+            fresh!!.click()
+        }
+        device.waitForIdle()
     }
     private fun ready(scenario: ActivityScenario<MainActivity>) = await {
         var ready = false; scenario.onActivity { ready = it.findViewById<WebView>(R.id.reader)?.tag == true }; ready

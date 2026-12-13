@@ -317,6 +317,13 @@
     <string name="copy_all_limit">Dieses Dokument ist zu groß, um es auf einmal zu kopieren (Grenze: 256 Ki Zeichen). Bitte Datei teilen oder einen kleineren Abschnitt auswählen. Es wurde nichts kopiert.</string>
     <string name="copy_all_failed">Das Dokument konnte nicht kopiert werden. Bitte erneut versuchen oder Datei teilen verwenden.</string>
     <string name="previous_position">Vorherige Leseposition</string>
+    <string name="next_position">Nächste Leseposition</string>
+    <string name="wrap_current_on">Zeilenumbruch: ein</string>
+    <string name="wrap_current_off">Zeilenumbruch: aus</string>
+    <string name="continue_reading">Weiterlesen</string>
+    <string name="continue_reading_named">%1$s weiterlesen · %2$s</string>
+    <string name="continue_reading_percent">etwa %1$d%%</string>
+    <string name="continue_reading_saved">gespeicherte Position</string>
     <string name="copy_markdown">Markdown kopieren</string>
     <string name="copy_markdown_limit">Das konvertierte Markdown ist zu groß für die Zwischenablage. Bitte Markdown speichern unter verwenden. Es wurde nichts kopiert.</string>
     <string name="reopen_closed">Geschlossenes Dokument wieder öffnen</string>
@@ -364,6 +371,9 @@
     <string name="collection_name">Name der Sammlung</string>
     <string name="collection_rename">Sammlung umbenennen</string>
     <string name="collection_add">Zuletzt geöffnetes Dokument hinzufügen</string>
+    <string name="collection_add_current">Zu Sammlung hinzufügen…</string>
+    <string name="collection_already_added">Bereits in dieser Sammlung</string>
+    <string name="collection_added">Zur Sammlung hinzugefügt</string>
     <string name="collection_delete">Sammlung löschen</string>
     <string name="collection_remove">Verweis entfernen</string>
     <string name="collection_reselect">Verweis neu auswählen…</string>

@@ -32,7 +32,7 @@ class RecentFilesTest {
         context.getSharedPreferences("recent_files", 0).edit().putString("entries",
             """[{"uri":"$target","name":"old.conf","openedAt":1}]""").commit()
         assertEquals(ReadingState(), repository.readingState(target))
-        val state = ReadingState(DisplayMode.HIGHLIGHTED, 1200, FileKind.INI)
+        val state = ReadingState(DisplayMode.HIGHLIGHTED, 1200, FileKind.INI, percent = 42)
         repository.saveReadingState(target, state)
         repository.remember(target, "renamed.conf")
         assertEquals(state, DocumentRepository(context).readingState(target))

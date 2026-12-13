@@ -12,7 +12,7 @@ import android.system.OsConstants
 import android.system.StructPollfd
 import java.io.FilterInputStream
 
-data class ReadingState(val mode: DisplayMode? = null, val scroll: Int = 0, val format: FileKind? = null, val encoding: TextEncoding? = null, val csv: CsvOptions = CsvOptions(), val profile: ReadingProfile? = null)
+data class ReadingState(val mode: DisplayMode? = null, val scroll: Int = 0, val format: FileKind? = null, val encoding: TextEncoding? = null, val csv: CsvOptions = CsvOptions(), val profile: ReadingProfile? = null, val percent: Int? = null)
 data class RecentFile(val uri: String, val name: String, val openedAt: Long, val reading: ReadingState = ReadingState(), val pinned: Boolean = false, val knownFormat: FileKind? = null)
 
 class DocumentRepository(private val context: Context) {
@@ -109,7 +109,8 @@ class DocumentRepository(private val context: Context) {
                 DisplayMode.entries.find { it.name == entry.optString("mode") },
                 entry.optInt("scroll", 0).coerceAtLeast(0),
                 FileKind.entries.find { it.name == entry.optString("format") },
-                TextEncoding.entries.find { it.name == entry.optString("encoding") }, csvOptions(entry), ReadingProfile.fromJson(entry.optJSONObject("profile"))), entry.optBoolean("pinned"), FileKind.entries.find { it.name == entry.optString("knownFormat") })
+                TextEncoding.entries.find { it.name == entry.optString("encoding") }, csvOptions(entry), ReadingProfile.fromJson(entry.optJSONObject("profile")),
+                entry.optInt("percent").takeIf { entry.has("percent") && it in 0..100 }), entry.optBoolean("pinned"), FileKind.entries.find { it.name == entry.optString("knownFormat") })
         }
     } catch (_: org.json.JSONException) { emptyList() }
 
@@ -156,6 +157,7 @@ class DocumentRepository(private val context: Context) {
                     put("csvHeader", file.reading.csv.firstRowHeader)
                     put("csvConfigured", file.reading.csv.configured)
                     put("profile", file.reading.profile?.json())
+                    file.reading.percent?.let { put("percent", it.coerceIn(0, 100)) }
                 }
             })
         }

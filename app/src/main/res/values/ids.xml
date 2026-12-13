@@ -1,4 +1,5 @@
 <resources>
+    <item name="continue_reading" type="id" />
     <item name="reader" type="id" />
     <item name="reader_loading" type="id" />
     <item name="display_mode" type="id" />

@@ -1,6 +1,14 @@
 # Everyday reading conveniences
 
-Merged through PR #126 and included in the private 0.4-alpha candidate for #101, #109 and #120–#125. These additions are not included in the immutable 0.3-alpha APK. See [validation](validation-quality-of-life.md) and the [roadmap](roadmap.md).
+The current source includes the reader conveniences below. The public v0.6-beta APK predates the newer actions in this guide. See [validation](validation-quality-of-life.md) and the [roadmap](roadmap.md).
+
+## Continue from Home
+
+**Continue reading** opens the most recently opened document from Home at its saved reading position. Its filename and approximate saved percentage appear on the button when the percentage is known. CSV table preview has no meaningful outer-scroll percentage, so its button says “saved position.” Pinned files do not take priority over a more recently opened file. If access has expired, the usual reopen and picker recovery remains available. Removing the reference from recent history or clearing history removes the Continue action; collection and bookmark references remain independent.
+
+## Switch line wrapping quickly
+
+The reader menu shows **Line wrapping: on/off**. Tapping it toggles wrapping for the current document and saves a document-specific typography override, leaving global font, spacing and wrap defaults unchanged. The reader retains the current scroll position as closely as layout changes allow. **Reading settings** can reset the document to global defaults.
 
 ## Find a recent file
 
@@ -8,7 +16,7 @@ The home screen offers **Search recent filenames**, a format filter and **Clear 
 
 ## Return after a jump
 
-**⋮ → Previous reading position** returns to the location before an outline/structure jump, source-search result, Find navigation or Go to line. It restores display mode, scroll position and search state. Repeated actions walk backward through up to 20 locations per document, across at most five documents. Ordinary scrolling does not add locations. The action is disabled without history.
+**⋮ → Previous reading position** returns to the location before an outline/structure jump, source-search result, Find navigation or Go to line. **Next reading position** returns to the destination after going back. Both restore display mode, scroll position and search state. A new jump after going back clears the forward path. Up to 20 locations per document are kept across at most five documents. Ordinary scrolling does not add locations. Unavailable actions are disabled.
 
 This history survives activity recreation, but not process loss. Changed source fingerprints and explicit close invalidate it; positions are clamped to the current layout. Android Back retains its existing close-search/return-to-files behavior.
 

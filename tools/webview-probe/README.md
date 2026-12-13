@@ -38,9 +38,10 @@ The current inset-adjusted fixture, without an extra app-generated content-chang
 | --- | ---: | ---: | --- |
 | API 29 / WebView 74.0.3729.185 | 120 | 0 | Pass; 39.837 s |
 | API 36 / WebView 133.0.6943.137 | 120 | 55 | Fail; 304.198 s |
+| Lenovo TB370FU / API 35 / WebView 147.0.7727.137 | 120 | 37 | Fail; 237.962 s (13 December 2026) |
 
 A retained source screenshot visibly contains its unique marker while Android exposes an empty WebView body. Earlier variants also reproduce the omission: 65/120 without explicit insets and 12/40 with insets plus an extra content-change event. These samples show that Textr reader classes, missing system-bar padding and the extra event are not required for reproduction. They do not identify the responsible Android/WebView/UiAutomation component, demonstrate current-stable-provider behavior or establish human TalkBack acceptance. Keep #59 open.
 
-The main Textr matrix retains its original browser text/selection/header assertions. This diagnostic does not replace them. No fix for #59 or passing current-provider survey is claimed.
+The physical WebView 147 run also misses source and table markers, including after recreation. A locally inspected screenshot visibly showed a missing table marker; it was not committed because it captured the tablet dock. This strengthens the independent bridge reproduction but does not establish spoken TalkBack behavior or pinpoint the faulty layer. See [tablet validation](../../docs/validation-tablet.md). The main Textr matrix retains its original browser text/selection/header assertions. This diagnostic does not replace them. No fix for #59 is claimed.
 
 Source code is covered by the repository's [GPL-3.0-only license](../../LICENSE). AndroidX test dependencies use the same versions as Textr's existing tests; this fixture adds no runtime service SDK.

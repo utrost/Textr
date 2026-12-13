@@ -34,4 +34,4 @@ See the [original HTML validation record](validation-html-reading.md) for implem
 
 ## Export the reading content
 
-The roadmap implementation offers **Save Markdown as…** for successful conversions, including HTML shared as content. It exports the exact converted representation as UTF-8 `.md` through the Android document picker. Review its deliberate omissions before reuse. Over-budget/failed conversion explains unavailable export; it never exports partial conversion. Cancellation and provider failures preserve the original. See [output scope, lifecycle and cleanup](save-as.md).
+The roadmap implementation offers **Save Markdown as…** for successful conversions, including HTML shared as content. It exports the exact converted representation as UTF-8 `.md` through the Android document picker. The picker suggests a bounded Markdown filename based on the source, which can be edited. Review its deliberate omissions before reuse. Over-budget/failed conversion explains unavailable export; it never exports partial conversion. Cancellation and provider failures preserve the original. See [output scope, lifecycle and cleanup](save-as.md).

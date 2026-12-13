@@ -1,6 +1,6 @@
 # CSV tables, bookmarks and keyboard shortcuts
 
-The quality-of-life review branch adds [previous reading positions and selected-text search](quality-of-life.md). These additions are not in 0.3-alpha.
+The current source includes [reading-position navigation and selected-text search](quality-of-life.md). These newer actions are not all in the published v0.6-beta APK.
 
 The reliability follow-up asks for explicit confirmation before reconnecting a bookmark to a different URI. Open separately and Cancel preserve the original bookmark; successful explicit reconnection updates only the selected bookmark. See [opening and recovery](recovery.md).
 

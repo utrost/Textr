@@ -323,6 +323,13 @@ Document switching follows alphabetical filename order. Shortcuts leave text fie
     <string name="copy_all_limit">This document is too large to copy all at once (limit: 256 Ki characters). Use Share file or select a smaller part. Nothing was copied.</string>
     <string name="copy_all_failed">Could not copy the document. Try again or use Share file.</string>
     <string name="previous_position">Previous reading position</string>
+    <string name="next_position">Next reading position</string>
+    <string name="wrap_current_on">Line wrapping: on</string>
+    <string name="wrap_current_off">Line wrapping: off</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="continue_reading_named">Continue reading %1$s · %2$s</string>
+    <string name="continue_reading_percent">about %1$d%%</string>
+    <string name="continue_reading_saved">saved position</string>
     <string name="copy_markdown">Copy Markdown</string>
     <string name="copy_markdown_limit">The converted Markdown is too large for the clipboard. Use Save Markdown as instead. Nothing was copied.</string>
     <string name="reopen_closed">Reopen closed document</string>
@@ -370,6 +377,9 @@ Document switching follows alphabetical filename order. Shortcuts leave text fie
     <string name="collection_name">Collection name</string>
     <string name="collection_rename">Rename collection</string>
     <string name="collection_add">Add a recent document</string>
+    <string name="collection_add_current">Add to collection…</string>
+    <string name="collection_already_added">Already in this collection</string>
+    <string name="collection_added">Added to collection</string>
     <string name="collection_delete">Delete collection</string>
     <string name="collection_remove">Remove reference</string>
     <string name="collection_reselect">Reselect reference…</string>
