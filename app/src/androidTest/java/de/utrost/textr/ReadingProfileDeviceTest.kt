@@ -43,8 +43,8 @@ class ReadingProfileDeviceTest {
                 assertTrue("Source line numbers are enabled on a fresh install", numbers.isChecked)
                 numbers.isChecked = false
             }
-            assertTrue(preferences.contains("lineNumbers"))
-            assertFalse(preferences.getBoolean("lineNumbers", true))
+            // AlertDialog dispatches the confirmation callback through a handler.
+            await { !preferences.getBoolean("lineNumbers", true) }
             scenario.recreate()
             settings(scenario) { root ->
                 assertFalse(root.findViewById<CheckBox>(R.id.source_line_numbers).isChecked)
