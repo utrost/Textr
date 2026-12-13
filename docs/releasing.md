@@ -71,21 +71,21 @@ The same private signing configuration supports `:app:bundleRelease`. Output: `a
 
 ## Verified release-draft automation
 
-Version defaults advance to **0.6-beta / code 6**, above the immutable private 0.5-alpha candidate (code 5). `scripts/prepare-release.py` packages only an explicit clean source commit/tag with a successful Android-checks CI run for that exact SHA, including build/unit/lint and successful API 29 and API 36 jobs (skips are refused). For PR runs, the recorded CI base must already be an ancestor of the source so GitHub’s tested merge tree equals that exact head; otherwise include the base and retest or use an exact-commit push/manual run. It never selects “latest”, overwrites a local/remote release tag or release, publishes a draft, or creates a key. The owner-signed path and standard [F-Droid signing](fdroid/README.md) are separate: F-Droid uses the explicit unsigned release property and its own signing identity.
+Version defaults advance to **0.7.0 / code 7**, above the published 0.6-beta (code 6). `scripts/prepare-release.py` packages only an explicit clean source commit/tag with a successful Android-checks CI run for that exact SHA, including build/unit/lint and successful API 29 and API 36 jobs (skips are refused). For PR runs, the recorded CI base must already be an ancestor of the source so GitHub’s tested merge tree equals that exact head; otherwise include the base and retest or use an exact-commit push/manual run. It never selects “latest”, overwrites a local/remote release tag or release, publishes a draft, or creates a key. The owner-signed path and standard [F-Droid signing](fdroid/README.md) are separate: F-Droid uses the explicit unsigned release property and its own signing identity.
 
 ```sh
-python3 scripts/prepare-release.py --ref EXACT_COMMIT --previous-version-code 5 --release-kind public-beta --dry-run
+python3 scripts/prepare-release.py --ref EXACT_COMMIT --previous-version-code 6 --release-kind public-stable --dry-run
 ANDROID_HOME=/path/to/sdk python3 scripts/prepare-release.py \
-  --ref EXACT_COMMIT --previous-version-code 5 --ci-run SUCCESSFUL_RUN_ID \
-  --release-kind public-beta --signing-properties /secure/path/textr-signing.properties \
-  --expected-certificate APPROVED_SHA256 --output /private/path/Textr-0.6-beta
-python3 scripts/prepare-release.py --verify-dir /private/path/Textr-0.6-beta \
+  --ref EXACT_COMMIT --previous-version-code 6 --ci-run SUCCESSFUL_RUN_ID \
+  --release-kind public-stable --signing-properties /secure/path/textr-signing.properties \
+  --expected-certificate APPROVED_SHA256 --output /private/path/Textr-0.7.0
+python3 scripts/prepare-release.py --verify-dir /private/path/Textr-0.7.0 \
   --expected-certificate APPROVED_SHA256
 ```
 
 Check `--help` for the complete interface. Packaging builds a temporary archive of that commit using the committed version defaults, verifies package/version/non-debuggable manifest/permissions/notices and the explicitly anchored signing certificate, then includes exact source, build metadata, public fingerprint, notes and complete SHA-256 coverage. Output must be new and outside the checkout. Signing properties must be outside the checkout; retain keys and build logs privately. No credentials enter the package.
 
-`--release-kind public-beta` changes the draft title, notes and package metadata and refuses the known development certificate; the default private-alpha mode remains available for existing workflows. Add `--upload-draft` only after local verification. It creates a new draft prerelease, downloads its assets again, verifies them and compares every downloaded byte with the local package. It checks remote lightweight/annotated tags against the exact commit and, only for upload, creates a missing public source tag without force before requiring that tag for the draft. A failure leaves existing versions unchanged; a newly created source tag or draft may remain, so inspect it before retrying. This is not public publication. Version monotonicity compares against the explicit prior release code.
+`--release-kind public-stable` creates a normal release **draft** with stable notes and rejects the known development certificate; `public-beta` creates a prerelease draft. The default private-alpha mode remains available for earlier workflows. Add `--upload-draft` only after local verification. It creates a new draft, downloads its assets again, verifies them and compares every downloaded byte with the local package. It checks remote lightweight/annotated tags against the exact commit and, only for upload, creates a missing public source tag without force before requiring that tag for the draft. A failure leaves existing versions unchanged; a newly created source tag or draft may remain, so inspect it before retrying. This is not public publication. Version monotonicity compares against the explicit prior release code.
 
 For `v0.6-beta`, the owner confirmed an independent secure backup of both the production keystore and its credentials before the verified draft became a public prerelease. The public download, SHA-256, signing certificate, fresh installation and same-key upgrade were verified afterward. The production key is distinct from private-alpha and future standard F-Droid identities; switching channels requires reinstalling and loses local settings/recovery. Physical providers, human TalkBack and foldable hardware remain unverified beta limitations (#56); the WebView accessibility issue remains open (#59).
 

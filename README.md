@@ -4,6 +4,8 @@ Textr is an offline text reader for Android 10 and newer. Open a file from the s
 
 **Download v0.6-beta:** [APK](https://github.com/utrost/Textr/releases/download/v0.6-beta/Textr-0.6-beta.apk) · [SHA-256 checksums](https://github.com/utrost/Textr/releases/download/v0.6-beta/SHA256SUMS) · [Release notes and source](https://github.com/utrost/Textr/releases/tag/v0.6-beta). The existing alpha APKs remain private testing drafts.
 
+The current source is the **0.7.0 stable candidate**. Its [changes and validation limits](docs/release-notes-0.7.0.md) are documented; the link above remains the latest published download until the signed candidate is released.
+
 | Markdown preview | JSON structure | Edit a copy |
 | --- | --- | --- |
 | ![Markdown preview](docs/images/reading-markdown.png) | ![JSON structure navigation](docs/images/reading-structure.png) | ![Copy editor](docs/images/reading-editor.png) |

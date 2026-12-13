@@ -1,0 +1,11 @@
+# Textr 0.7.0 — stable release candidate
+
+Textr 0.7.0 adds a **Continue reading** shortcut on Home, adds the current file to a collection from the reader, and lets you go forward after returning to an earlier reading position. The reader menu can switch line wrapping for one document without changing global defaults. Source line numbers are now on by default and can be turned off in Reading settings. Copy and export dialogs suggest useful filenames. A stalled WebView document now presents recovery controls after a bounded wait.
+
+The app remains an offline Android 10+ text reader. It opens originals read-only, supports search and selected-text copying, and can save an edited TXT/Markdown **copy** or a comparison patch. There are no accounts, ads, analytics or app network permission. External document providers may independently use the network.
+
+Version code **7** uses the **same production signing certificate** as the published v0.6-beta, allowing an in-place update with local settings, recent references and edit recovery preserved. Development-signed private alphas and standard F-Droid-signed builds use different certificates; Android will not update them with this APK. Save needed private drafts before uninstalling a differently signed installation. Original files remain with their provider.
+
+The complete 169-case Android 10 and 16 emulator matrices passed on the implementation source. A Lenovo Android 15 tablet was used for focused provider checks and 5 MiB benchmarks; its attempted full suite was interrupted by an Android WebView sandbox failure. Human spoken TalkBack behavior and foldable hardware remain unverified. WebView 147 on that tablet omitted 37 of 120 visible markers from Android's accessibility nodes in an independent fixture; Textr retains native source/table compatibility routes. See [tablet validation](validation-tablet.md), [#56](https://github.com/utrost/Textr/issues/56), and [#59](https://github.com/utrost/Textr/issues/59).
+
+This document describes a candidate. The signed release APK, checksum, certificate record and exact source will be attached to a verified release; the download link will be added only after publication. Play and F-Droid distribution are separate.

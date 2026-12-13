@@ -22,7 +22,7 @@ Usage and limits: [editor](editing-copies.md), [comparison/export](comparison.md
 
 ## Reader convenience follow-up
 
-The current source implements [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. These actions are **not in the published v0.6-beta APK**. [Usage](quality-of-life.md), [physical tablet validation](validation-tablet.md), and the [implementation PR](https://github.com/utrost/Textr/pull/146) record behavior, limits, and CI evidence.
+The current source implements [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. These actions are **not in the published v0.6-beta APK** and are planned for the [0.7.0 candidate](release-notes-0.7.0.md). [Usage](quality-of-life.md), [physical tablet validation](validation-tablet.md), and the [implementation PR](https://github.com/utrost/Textr/pull/146) record behavior, limits, and CI evidence.
 
 ## Distribution preparation
 
@@ -30,7 +30,7 @@ The current source implements [#131](https://github.com/utrost/Textr/issues/131)
 | --- | --- | --- |
 | Privacy/contact | Policy and About link implemented; maintainer confirms **utrost** and public Textr issues as privacy/support contact | #53 |
 | Secret-free F-Droid build | Explicit unsigned non-debuggable release path, guarded owner-signing path and repeatable verification | #62 |
-| Listing metadata | Current English/German Fastlane text, icons, synthetic screenshots and version-code 6 changelogs | #63 |
+| Listing metadata | Current English/German Fastlane text, icons, synthetic screenshots and version-code 7 changelogs | #63 |
 | F-Droid recipe | Recipe lint and clean `v0.5-alpha` fdroidserver build/source/binary scans pass; unsigned APK properties verified | #64 |
 | Signing policy | **Standard F-Droid signing selected**. No owner production key needed. Development-signed alphas and F-Droid cannot update each other in place | #65 |
 | Optional Play | AAB path and listing/Data safety drafts prepared; account-specific declarations, signing and actual upload remain owner-dependent | #57 |
