@@ -1,6 +1,6 @@
 # Release signing
 
-The [first public beta, v0.6-beta](https://github.com/utrost/Textr/releases/tag/v0.6-beta), was published on 6 December 2026. Its production signing identity is held outside Git; independent backup and exact-source validation were completed before publication. Earlier development-signed alpha drafts remain private and immutable. Signing support and same-key upgrades were also validated on a disposable emulator; see [validation](validation.md).
+The [first public beta, v0.6-beta](https://github.com/utrost/Textr/releases/tag/v0.6-beta), was published on 6 December 2026. The [stable v0.7.0 release](https://github.com/utrost/Textr/releases/tag/v0.7.0) followed on 13 December using the same production signing identity; see [stable validation](validation-stable.md). Its key remains outside Git with the owner's independently backed-up credentials. Earlier development-signed alpha drafts remain private and immutable.
 
 Release APKs use an owner-controlled signing key. The repository and pull-request CI never contain a key or password. Debug APKs use Android's separate development key and cannot replace a release installation (or vice versa) unless signed by the same identity; uninstalling removes private settings/history.
 
@@ -89,7 +89,7 @@ Check `--help` for the complete interface. Packaging builds a temporary archive 
 
 For `v0.6-beta`, the owner confirmed an independent secure backup of both the production keystore and its credentials before the verified draft became a public prerelease. The public download, SHA-256, signing certificate, fresh installation and same-key upgrade were verified afterward. The production key is distinct from private-alpha and future standard F-Droid identities; switching channels requires reinstalling and loses local settings/recovery. Physical providers, human TalkBack and foldable hardware remain unverified beta limitations (#56); the WebView accessibility issue remains open (#59).
 
-[Public beta validation record](validation-public-beta.md) lists the exact source, CI attempt history, asset hashes and emulator checks.
+[Public beta validation record](validation-public-beta.md) and [stable validation record](validation-stable.md) list their exact sources, CI evidence, asset hashes and emulator checks.
 
 
 ## Verified private 0.5-alpha candidate

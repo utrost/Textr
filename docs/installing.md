@@ -1,6 +1,6 @@
 # Installing and opening files
 
-Textr supports Android 10 (API 29) and newer. Download the production-signed [v0.6-beta APK](https://github.com/utrost/Textr/releases/download/v0.6-beta/Textr-0.6-beta.apk) and its [SHA-256 checksums](https://github.com/utrost/Textr/releases/download/v0.6-beta/SHA256SUMS) from the [public prerelease](https://github.com/utrost/Textr/releases/tag/v0.6-beta). CI debug artifacts are development builds. The earlier 0.1–0.5 alpha releases remain private testing drafts signed with a development key.
+Textr supports Android 10 (API 29) and newer. Download the production-signed [v0.7.0 APK](https://github.com/utrost/Textr/releases/download/v0.7.0/Textr-0.7.0.apk) and its [SHA-256 checksums](https://github.com/utrost/Textr/releases/download/v0.7.0/SHA256SUMS) from the [stable release](https://github.com/utrost/Textr/releases/tag/v0.7.0). CI debug artifacts are development builds. The earlier 0.1–0.5 alpha releases remain private testing drafts signed with a development key.
 
 ## Install a release APK
 
@@ -9,7 +9,7 @@ Textr supports Android 10 (API 29) and newer. Download the production-signed [v0
 3. Open the APK on Android. If prompted, allow **Install unknown apps** for the browser or file manager you used, then install Textr. You can turn that permission off afterward. Android's exact wording varies by device.
 4. Open Textr and tap **Open file**. Pick a text document using the system file picker.
 
-The public beta uses a new production signing identity. It cannot update any development-signed private alpha or future standard F-Droid-signed installation in place. Save any needed private edit recovery as a separate document before uninstalling an older installation. Uninstalling removes Textr's local settings, references and recovery; original/provider files remain unchanged.
+The stable APK uses the same production signing identity as v0.6-beta and updates it in place. It cannot update any development-signed private alpha or future standard F-Droid-signed installation in place. Save any needed private edit recovery as a separate document before uninstalling a differently signed installation. Uninstalling removes Textr's local settings, references and recovery; original/provider files remain unchanged.
 
 A later APK with the same application ID and signing key installs as an update and preserves Textr's settings and recent references. A local debug build usually has a different key; Android will reject that update. Removing a debug installation first removes its private settings/history, while the original documents remain in their provider.
 
@@ -92,4 +92,4 @@ See the [current screenshot gallery](screenshots.md) for these workflows. Images
 
 ## Planned F-Droid channel
 
-The maintainer chose standard F-Droid signing. F-Droid signs its own builds; the GitHub beta signing key is not supplied. F-Droid APKs cannot replace development-signed private alphas or the production-signed GitHub beta in place. Switching requires uninstalling and reinstalling, removing local settings, references and private edit recovery. Save any needed recovery draft first. Original files and saved output remain with their document provider. There is no published F-Droid listing yet; see [preparation and eligibility](fdroid/README.md).
+The maintainer chose standard F-Droid signing. F-Droid signs its own builds; the GitHub release signing key is not supplied. F-Droid APKs cannot replace development-signed private alphas or production-signed GitHub releases in place. Switching requires uninstalling and reinstalling, removing local settings, references and private edit recovery. Save any needed recovery draft first. Original files and saved output remain with their document provider. There is no published F-Droid listing yet; see [preparation and eligibility](fdroid/README.md).
