@@ -22,7 +22,7 @@ Usage and limits: [editor](editing-copies.md), [comparison/export](comparison.md
 
 ## Reader convenience follow-up
 
-The current source implements [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. These actions are **not in the published v0.6-beta APK** and are planned for the [0.7.0 candidate](release-notes-0.7.0.md). [Usage](quality-of-life.md), [physical tablet validation](validation-tablet.md), and the [implementation PR](https://github.com/utrost/Textr/pull/146) record behavior, limits, and CI evidence.
+The public [v0.7.0 release](release-notes-0.7.0.md) includes [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. [Usage](quality-of-life.md), [release validation](validation-stable.md), [physical tablet validation](validation-tablet.md), and the [implementation PR](https://github.com/utrost/Textr/pull/146) record behavior and limits.
 
 ## Distribution preparation
 
@@ -35,7 +35,7 @@ The current source implements [#131](https://github.com/utrost/Textr/issues/131)
 | Signing policy | **Standard F-Droid signing selected**. No owner production key needed. Development-signed alphas and F-Droid cannot update each other in place | #65 |
 | Optional Play | AAB path and listing/Data safety drafts prepared; account-specific declarations, signing and actual upload remain owner-dependent | #57 |
 | External F-Droid submission | Deferred pending eligibility, final review and authorization; no external request submitted | #66 |
-| Public APK | [v0.6-beta / code 6](https://github.com/utrost/Textr/releases/tag/v0.6-beta) published with a new production key, matching source, checksums and independent key backup | #13 |
+| Public APK | [v0.7.0 / code 7](https://github.com/utrost/Textr/releases/tag/v0.7.0) published with the retained production key, matching source, checksums and verified beta upgrade | #13 |
 
 See [F-Droid preparation](fdroid/README.md), [Play readiness](store/readiness.md), [privacy](privacy.md) and [release signing](releasing.md). Standard F-Droid signing is a documented owner choice, not permission to publish the app.
 

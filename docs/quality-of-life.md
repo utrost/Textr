@@ -1,6 +1,6 @@
 # Everyday reading conveniences
 
-The current source includes the reader conveniences below. The public v0.6-beta APK predates the newer actions in this guide. See [validation](validation-quality-of-life.md) and the [roadmap](roadmap.md).
+The public v0.7.0 APK includes the reader conveniences below. See [release validation](validation-stable.md) and the [roadmap](roadmap.md).
 
 ## Continue from Home
 

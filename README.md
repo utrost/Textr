@@ -2,9 +2,7 @@
 
 Textr is an offline text reader for Android 10 and newer. Open a file from the system picker or another app, read it as plain text or a supported preview, and return to it later. Textr can also compare files and edit a **separate copy** of a TXT or Markdown document; it never edits the original.
 
-**Download v0.6-beta:** [APK](https://github.com/utrost/Textr/releases/download/v0.6-beta/Textr-0.6-beta.apk) · [SHA-256 checksums](https://github.com/utrost/Textr/releases/download/v0.6-beta/SHA256SUMS) · [Release notes and source](https://github.com/utrost/Textr/releases/tag/v0.6-beta). The existing alpha APKs remain private testing drafts.
-
-The current source is the **0.7.0 stable candidate**. Its [changes and validation limits](docs/release-notes-0.7.0.md) are documented; the link above remains the latest published download until the signed candidate is released.
+**Download v0.7.0:** [APK](https://github.com/utrost/Textr/releases/download/v0.7.0/Textr-0.7.0.apk) · [SHA-256 checksums](https://github.com/utrost/Textr/releases/download/v0.7.0/SHA256SUMS) · [Release notes and source](https://github.com/utrost/Textr/releases/tag/v0.7.0). The earlier beta remains available in [past releases](https://github.com/utrost/Textr/releases).
 
 | Markdown preview | JSON structure | Edit a copy |
 | --- | --- | --- |
@@ -22,13 +20,13 @@ The current source is the **0.7.0 stable candidate**. Its [changes and validatio
 
 Download the APK and `SHA256SUMS` above. Check the APK checksum, install it on Android, then tap **Open file** or choose Textr from another app's **Open with** menu. Android offers **Always** only for some sending apps and reported file types; Textr cannot claim every extension as a default. [Installation guide](docs/installing.md)
 
-The public APK uses a **new signing key**. It cannot update the development-signed private alphas or a future F-Droid-signed build in place. Save any needed edited drafts before uninstalling an older installation; uninstalling removes Textr's local settings, references and recovery. Original files stay with their document provider.
+The public APK uses the same production signing key as v0.6-beta, so it can update that beta in place. It cannot update the development-signed private alphas or a future F-Droid-signed build in place. Save any needed edited drafts before uninstalling a differently signed installation; uninstalling removes Textr's local settings, references and recovery. Original files stay with their document provider.
 
 ## Privacy and current limits
 
 Textr processes documents on your device. It keeps recent-file references and reading settings locally; explicit copy editing keeps one private recovery draft until you save or discard it. External document providers can independently use the network, and tapped links open in another app. [Privacy policy](docs/privacy.md)
 
-The published beta has emulator validation on Android 10 and 16. The current development source has additional [Lenovo tablet checks](docs/validation-tablet.md); physical providers, spoken TalkBack behavior and foldable hardware still need acceptance. WebView 147 on that tablet intermittently omits text or CSV cells from Android's accessibility tree; Textr offers a native source/table compatibility route. [Known issue](https://github.com/utrost/Textr/issues/59) · [Beta validation](docs/validation-public-beta.md)
+The stable APK passed 169-case emulator suites on Android 10 and 16, plus fresh-install and beta-upgrade checks. [Release validation](docs/validation-stable.md) records the exact source and public APK. Focused [Lenovo tablet checks](docs/validation-tablet.md) used development builds; physical-provider edge cases, spoken TalkBack behavior and foldable hardware still need acceptance. WebView 147 on that tablet intermittently omitted text or CSV cells from Android's accessibility tree; Textr offers a native source/table compatibility route. [Known issue](https://github.com/utrost/Textr/issues/59)
 
 ## Build and contribute
 

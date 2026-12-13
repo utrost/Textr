@@ -1,6 +1,6 @@
 # CSV tables, bookmarks and keyboard shortcuts
 
-The current source includes [reading-position navigation and selected-text search](quality-of-life.md). These newer actions are not all in the published v0.6-beta APK.
+The public v0.7.0 APK includes [reading-position navigation and selected-text search](quality-of-life.md).
 
 The reliability follow-up asks for explicit confirmation before reconnecting a bookmark to a different URI. Open separately and Cancel preserve the original bookmark; successful explicit reconnection updates only the selected bookmark. See [opening and recovery](recovery.md).
 
