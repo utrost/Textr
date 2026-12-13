@@ -104,25 +104,46 @@ class ReadingExtrasDeviceTest {
         ActivityScenario.launch<MainActivity>(intent("scrolling.csv")).use { scenario ->
             ready(scenario); menu("CSV table options…")
             click(By.res(context.packageName, "csv_header")); click("Preview"); ready(scenario)
-            val heading = visibleTextNode("Heading 1")
-            if (heading == null) capture(scenario, "Heading 1")
-            assertNotNull(heading)
             val headerBounds = android.graphics.Rect()
-            heading!!.getBoundsInScreen(headerBounds)
-            val top = headerBounds.top
-            val before = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()!!
             val web = android.graphics.Rect()
-            scenario.onActivity { assertTrue(it.findViewById<WebView>(R.id.reader).getGlobalVisibleRect(web)) }
+            scenario.onActivity {
+                val view = it.findViewById<WebView>(R.id.reader)
+                assertTrue(view.getGlobalVisibleRect(web))
+                // This case checks painted stickiness. Derive a region inside the
+                // first heading from the fixed fixture/CSS so WebView's intermittent
+                // missing accessibility nodes (#59) cannot stop the visual check.
+                @Suppress("DEPRECATION") val scale = view.scale
+                headerBounds.set(web.left + (32 * scale).toInt(), web.top + (27 * scale).toInt(),
+                    web.left + (120 * scale).toInt(), web.top + (52 * scale).toInt())
+            }
+            val top = headerBounds.top
+            fun ink(pixel: Int): Boolean = android.graphics.Color.red(pixel) < 120 &&
+                android.graphics.Color.green(pixel) < 120 && android.graphics.Color.blue(pixel) < 120
+            val insetY = maxOf(2, headerBounds.height() / 8)
+            val insetX = maxOf(2, headerBounds.width() / 10)
+            fun headerInk(image: android.graphics.Bitmap): Int {
+                var count = 0
+                for (y in headerBounds.top + insetY until headerBounds.bottom - insetY)
+                    for (x in headerBounds.left + insetX until headerBounds.right - insetX)
+                        if (ink(image.getPixel(x, y))) count++
+                return count
+            }
+            // API 29 can report the WebView ready before its first painted frame.
+            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+            var before = automation.takeScreenshot()!!
+            val paintDeadline = System.nanoTime() + 5_000_000_000L
+            while (headerInk(before) <= 100 && System.nanoTime() < paintDeadline) {
+                before.recycle(); Thread.sleep(100); before = automation.takeScreenshot()!!
+            }
+            assertTrue("Header must paint before scrolling: ${headerInk(before)}", headerInk(before) > 100)
             repeat(2) { device.swipe(web.centerX(), web.bottom - 120, web.centerX(), top + 160, 35) }
             device.waitForIdle()
             // Chromium reports the original (offscreen) AX bounds for sticky cells.
             // Compare the painted header after a real swipe instead of those stale bounds.
-            val after = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()!!
-            fun ink(pixel: Int): Boolean = android.graphics.Color.red(pixel) < 120 &&
-                android.graphics.Color.green(pixel) < 120 && android.graphics.Color.blue(pixel) < 120
+            val after = automation.takeScreenshot()!!
             var matched = 0; var expected = 0; var actual = 0
-            for (y in headerBounds.top + 12 until headerBounds.bottom - 12) {
-                for (x in headerBounds.left + 12 until headerBounds.right - 12) {
+            for (y in headerBounds.top + insetY until headerBounds.bottom - insetY) {
+                for (x in headerBounds.left + insetX until headerBounds.right - insetX) {
                     if (ink(after.getPixel(x, y))) actual++
                     if (ink(before.getPixel(x, y))) {
                         expected++
