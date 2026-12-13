@@ -7,6 +7,7 @@
     <item name="search_count" type="id" />
     <item name="font_size" type="id" />
     <item name="line_wrap" type="id" />
+    <item name="source_line_numbers" type="id" />
     <item name="theme_choice" type="id" />
     <item name="document_strip" type="id" />
     <item name="file_sidebar" type="id" />
