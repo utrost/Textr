@@ -11,7 +11,7 @@ Textr is an offline text reader for Android 10 and newer. Open a file from the s
 ## What you can do
 
 - Read everyday text, logs, configuration files, Markdown, JSON/JSONL, CSV, calendars and source code up to **5 MiB**. [Supported formats and limits](docs/formats.md)
-- Search and copy text; switch between plain text, highlighting and available previews. Adjust fonts, wrapping and light/dark appearance.
+- Search and copy text; switch between plain text, highlighting and available previews. Adjust fonts, wrapping and light/dark appearance. Source line numbers are on by default and can be turned off in **Reading settings**.
 - Reopen recent files, save bookmarks and organize file references in collections. An optional sidebar uses wide tablet or foldable screens.
 - Compare two sources, export an exact patch, or edit and save a separate TXT/Markdown copy. [Editing and recovery](docs/editing-copies.md)
 - Use English or German controls and offline help. No account, ads, analytics or app network permission.
