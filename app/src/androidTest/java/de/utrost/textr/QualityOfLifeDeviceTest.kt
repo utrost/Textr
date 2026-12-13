@@ -181,19 +181,16 @@ class QualityOfLifeDeviceTest {
         launch("selection.txt", "needle needle").use { scenario ->
             ready(scenario)
             scenario.onActivity { it.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("sentinel", "unchanged")) }
-            val word = device.wait(Until.findObject(By.textContains("needle needle")), 5000)
-            if (word != null) word.longClick() else {
-                // Some WebViews omit source accessibility nodes (#59). Exercise the
-                // native selection gesture at the first word without requiring that bridge.
-                var x = 0; var y = 0
-                scenario.onActivity {
-                    val web = it.findViewById<WebView>(R.id.reader)
-                    val location = IntArray(2); web.getLocationOnScreen(location)
-                    val density = it.resources.displayMetrics.density
-                    x = location[0] + (32 * density).toInt(); y = location[1] + (32 * density).toInt()
-                }
-                device.swipe(x, y, x, y, 100)
+            // Exercise native selection independently of WebView's intermittent
+            // accessibility nodes (#59). Line numbers reserve a 4.5em gutter.
+            var x = 0; var y = 0
+            scenario.onActivity {
+                val web = it.findViewById<WebView>(R.id.reader)
+                val location = IntArray(2); web.getLocationOnScreen(location)
+                val density = it.resources.displayMetrics.density
+                x = location[0] + (120 * density).toInt(); y = location[1] + (32 * density).toInt()
             }
+            assertTrue(device.swipe(x, y, x, y, 150))
             device.waitForIdle()
             val action = By.text(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(context.getString(R.string.find_selected)), 2))
             if (!device.wait(Until.hasObject(action), 2000)) (device.findObject(By.res("android", "overflow")) ?: device.findObject(By.res("android", "floating_toolbar_overflow_button")))?.click()

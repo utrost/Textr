@@ -184,7 +184,8 @@ class ReaderControlsTest {
             scenario.onActivity {
                 val reader = it.findViewById<WebView>(R.id.reader)
                 val location = IntArray(2).also(reader::getLocationOnScreen)
-                x = location[0] + (35 * it.resources.displayMetrics.density).toInt()
+                // The default line-number gutter is not selectable.
+                x = location[0] + (120 * it.resources.displayMetrics.density).toInt()
                 y = location[1] + (32 * it.resources.displayMetrics.density).toInt()
             }
             device.swipe(x, y, x, y, 100)
