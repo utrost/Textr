@@ -68,13 +68,39 @@ class ReleaseGuards(unittest.TestCase):
         self.assertNotIn('private testing', notes)
         self.assertIn('This draft remains private', release.release_notes('0.5-alpha', 'private-alpha', 'Changes.', self.sha, 5, 'https://example.invalid/ci'))
 
-    def test_public_beta_rejects_development_certificate_before_network_or_build(self):
-        self.args.release_kind = 'public-beta'
+    def test_public_stable_uses_normal_release_draft_and_same_key_upgrade_notes(self):
+        self.args.release_kind = 'public-stable'
+        result = io.StringIO()
+        with contextlib.redirect_stdout(result):
+            release.prepare(self.args)
+        plan = json.loads(result.getvalue())
+        self.assertEqual('public-stable', plan['releaseKind'])
+        self.assertFalse(plan['draftOnly'])
+        self.assertEqual('Textr 0.7.0', release.release_title('0.7.0', 'public-stable'))
+        self.assertEqual(['--draft'], release.release_flags('public-stable'))
+        self.assertIn('--prerelease', release.release_flags('public-beta'))
+        notes = release.release_notes('0.7.0', 'public-stable', 'Changes.', self.sha, 7, 'https://example.invalid/ci')
+        self.assertIn('same production certificate as v0.6-beta', notes)
+        self.assertIn('Human spoken TalkBack behavior', notes)
+        self.assertNotIn('first production-signed', notes)
+
+    def test_public_release_rejects_development_certificate_before_network_or_build(self):
         self.args.dry_run = False
         self.args.signing_properties = '/not/read'
         self.args.expected_certificate = release.DEVELOPMENT_CERTIFICATE
         self.args.output = '/not/written'
-        with self.assertRaisesRegex(ValueError, 'development signing identity'):
+        for kind in ('public-beta', 'public-stable'):
+            self.args.release_kind = kind
+            with self.assertRaisesRegex(ValueError, 'development signing identity'):
+                release.prepare(self.args)
+
+    def test_stable_release_rejects_a_different_production_certificate(self):
+        self.args.release_kind = 'public-stable'
+        self.args.dry_run = False
+        self.args.signing_properties = '/not/read'
+        self.args.expected_certificate = 'a' * 64
+        self.args.output = '/not/written'
+        with self.assertRaisesRegex(ValueError, 'published beta signing identity'):
             release.prepare(self.args)
 
     def test_dirty_checkout_is_refused(self):

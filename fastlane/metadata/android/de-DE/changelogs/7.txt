@@ -1,0 +1,1 @@
+Auf der Startseite weiterlesen, die aktuelle Datei einer Sammlung hinzufügen, zu späteren Lesepositionen vorwärtsgehen und den Zeilenumbruch je Dokument umschalten. Zeilennummern sind standardmäßig aktiviert und können ausgeschaltet werden. Beim Speichern werden passende Dateinamen vorgeschlagen. Wenn die Dokumentansicht hängen bleibt, werden Wiederherstellungsoptionen angeboten.

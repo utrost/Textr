@@ -1,0 +1,1 @@
+Continue reading from Home, add the current file to a collection, go forward through reading positions, and toggle line wrapping for one document. Source line numbers are on by default and can be disabled. Copy and export dialogs suggest useful filenames. A stalled document view now offers recovery instead of loading forever.

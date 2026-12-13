@@ -31,8 +31,8 @@ android {
         applicationId = "de.utrost.textr"
         minSdk = 29
         targetSdk = 36
-        versionCode = providers.gradleProperty("textrVersionCode").orNull?.toInt() ?: 6
-        versionName = providers.gradleProperty("textrVersionName").orNull ?: "0.6-beta"
+        versionCode = providers.gradleProperty("textrVersionCode").orNull?.toInt() ?: 7
+        versionName = providers.gradleProperty("textrVersionName").orNull ?: "0.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
