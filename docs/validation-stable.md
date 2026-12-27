@@ -2,7 +2,7 @@
 
 The [public stable release](https://github.com/utrost/Textr/releases/tag/v0.7.0) was published on 13 December 2026 from tag `v0.7.0`, pointing to merge commit `bab2c13c4910fd648a7ab7d64fbd72a9d9109ae6`. It is version name `0.7.0`, code `7`, package `de.utrost.textr`, minimum API 29 and target API 36. The [exact-commit CI run](https://github.com/utrost/Textr/actions/runs/49149138737) passed build, unit tests and lint, plus 169/169 instrumentation cases on both API 29 and API 36 with no failures, errors or skips.
 
-The release packager verified the non-debuggable manifest, permissions, bundled notices, matching source, checksums and signing certificate. The downloaded draft assets were compared byte for byte with the locally packaged assets. The release is a normal publication, neither draft nor prerelease, and GitHub's latest-release endpoint identifies `v0.7.0`.
+The release packager verified the non-debuggable manifest, permissions, bundled notices, matching source, checksums and signing certificate. The downloaded draft assets were compared byte for byte with the locally packaged assets. The release was published as a normal release, neither draft nor prerelease; GitHub's latest-release endpoint identified `v0.7.0` at publication.
 
 | Asset or certificate | SHA-256 |
 | --- | --- |

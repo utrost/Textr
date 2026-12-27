@@ -1,6 +1,6 @@
 # Everyday reading conveniences
 
-The public v0.7.0 APK includes the reader conveniences below. See [release validation](validation-stable.md) and the [roadmap](roadmap.md).
+The public v0.8.0 APK includes the reader conveniences below. See [release validation](validation-0.8.0.md) and the [roadmap](roadmap.md).
 
 ## Continue from Home
 
