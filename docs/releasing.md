@@ -71,15 +71,15 @@ The same private signing configuration supports `:app:bundleRelease`. Output: `a
 
 ## Verified release-draft automation
 
-Version defaults advance to **0.7.0 / code 7**, above the published 0.6-beta (code 6). `scripts/prepare-release.py` packages only an explicit clean source commit/tag with a successful Android-checks CI run for that exact SHA, including build/unit/lint and successful API 29 and API 36 jobs (skips are refused). For PR runs, the recorded CI base must already be an ancestor of the source so GitHub’s tested merge tree equals that exact head; otherwise include the base and retest or use an exact-commit push/manual run. It never selects “latest”, overwrites a local/remote release tag or release, publishes a draft, or creates a key. The owner-signed path and standard [F-Droid signing](fdroid/README.md) are separate: F-Droid uses the explicit unsigned release property and its own signing identity.
+Version defaults advance to **0.8.0 / code 8**, above the published 0.7.0 (code 7). `scripts/prepare-release.py` packages only an explicit clean source commit/tag with a successful Android-checks CI run for that exact SHA, including build/unit/lint and successful API 29 and API 36 jobs (skips are refused). For PR runs, the recorded CI base must already be an ancestor of the source so GitHub’s tested merge tree equals that exact head; otherwise include the base and retest or use an exact-commit push/manual run. It never selects “latest”, overwrites a local/remote release tag or release, publishes a draft, or creates a key. The owner-signed path and standard [F-Droid signing](fdroid/README.md) are separate: F-Droid uses the explicit unsigned release property and its own signing identity.
 
 ```sh
-python3 scripts/prepare-release.py --ref EXACT_COMMIT --previous-version-code 6 --release-kind public-stable --dry-run
+python3 scripts/prepare-release.py --ref EXACT_COMMIT --previous-version-code 7 --release-kind public-stable --dry-run
 ANDROID_HOME=/path/to/sdk python3 scripts/prepare-release.py \
-  --ref EXACT_COMMIT --previous-version-code 6 --ci-run SUCCESSFUL_RUN_ID \
+  --ref EXACT_COMMIT --previous-version-code 7 --ci-run SUCCESSFUL_RUN_ID \
   --release-kind public-stable --signing-properties /secure/path/textr-signing.properties \
-  --expected-certificate APPROVED_SHA256 --output /private/path/Textr-0.7.0
-python3 scripts/prepare-release.py --verify-dir /private/path/Textr-0.7.0 \
+  --expected-certificate APPROVED_SHA256 --output /private/path/Textr-0.8.0
+python3 scripts/prepare-release.py --verify-dir /private/path/Textr-0.8.0 \
   --expected-certificate APPROVED_SHA256
 ```
 

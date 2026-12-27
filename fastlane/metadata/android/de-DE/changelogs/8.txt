@@ -1,0 +1,1 @@
+Neue Text- oder Markdown-Dateien über die Startseite oder das Lesemenü erstellen. Mit einem leeren Entwurf beginnen und dann Namen und Speicherort im Android-Dateidialog wählen. Auch leere Dateien können gespeichert werden. Ungespeicherte Entwürfe nutzen die vorhandene private Wiederherstellung.

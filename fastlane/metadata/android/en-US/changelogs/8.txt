@@ -1,0 +1,1 @@
+Create a new plain-text or Markdown file from Home or the reader menu. Start with a blank draft, then choose its name and destination with Android's file picker. Empty files can be saved too. Unsaved drafts use the existing private recovery slot.

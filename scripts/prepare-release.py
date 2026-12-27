@@ -197,7 +197,7 @@ def release_notes(name, kind, changelog, commit, code, ci_url):
             'See issues #56 and #59 for follow-up. F-Droid and Play publication are separate.\n')
     if kind == 'public-stable':
         return common + (
-            'This APK uses the same production certificate as v0.6-beta and can update that installation '
+            'This APK uses the same production certificate as v0.7.0 and v0.6-beta and can update either installation '
             'in place while preserving Textr settings, recent references and private edit recovery. '
             'Development-signed alphas and standard F-Droid-signed builds use different certificates '
             'and require a separate installation. Save needed private drafts before uninstalling.\n\n'

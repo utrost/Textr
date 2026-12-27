@@ -1,6 +1,6 @@
 # Textr feature roadmap
 
-Updated 13 December 2026. Textr is an offline Android reader and inspector with explicit export and editing of separate copies. Originals remain unchanged. [Tracker #14](https://github.com/utrost/Textr/issues/14) links the live epics; [feature design and acceptance](feature-proposals.md) describes their scope.
+Updated 27 December 2026. Textr is an offline Android reader and inspector with explicit export, creation and editing of separate copies. Originals remain unchanged. [Tracker #14](https://github.com/utrost/Textr/issues/14) links the live epics; [feature design and acceptance](feature-proposals.md) describes their scope.
 
 ## Delivered baseline
 
@@ -24,13 +24,15 @@ Usage and limits: [editor](editing-copies.md), [comparison/export](comparison.md
 
 The public [v0.7.0 release](release-notes-0.7.0.md) includes [#131](https://github.com/utrost/Textr/issues/131)–[#135](https://github.com/utrost/Textr/issues/135): Continue reading from Home, add the current document to a collection, forward reading-position history, one-tap per-document wrapping, and bounded suggested names for copies/exports. [Usage](quality-of-life.md), [release validation](validation-stable.md), [physical tablet validation](validation-tablet.md), and the [implementation PR](https://github.com/utrost/Textr/pull/146) record behavior and limits.
 
+The current source also includes **New file** for blank TXT and Markdown documents, merged in [PR #149](https://github.com/utrost/Textr/pull/149). It is planned for [v0.8.0](release-notes-0.8.0.md); the v0.7.0 download predates it.
+
 ## Distribution preparation
 
 | Work | Current state | Tracking |
 | --- | --- | --- |
 | Privacy/contact | Policy and About link implemented; maintainer confirms **utrost** and public Textr issues as privacy/support contact | #53 |
 | Secret-free F-Droid build | Explicit unsigned non-debuggable release path, guarded owner-signing path and repeatable verification | #62 |
-| Listing metadata | Current English/German Fastlane text, icons, synthetic screenshots and version-code 7 changelogs | #63 |
+| Listing metadata | Current English/German Fastlane text, icons, synthetic screenshots and version-code 8 changelogs | #63 |
 | F-Droid recipe | Recipe lint and clean `v0.5-alpha` fdroidserver build/source/binary scans pass; unsigned APK properties verified | #64 |
 | Signing policy | **Standard F-Droid signing selected**. No owner production key needed. Development-signed alphas and F-Droid cannot update each other in place | #65 |
 | Optional Play | AAB path and listing/Data safety drafts prepared; account-specific declarations, signing and actual upload remain owner-dependent | #57 |
@@ -46,4 +48,4 @@ See [F-Droid preparation](fdroid/README.md), [Play readiness](store/readiness.md
 - **Reliability epic #98:** software recovery is delivered; #56/#59 keep its acceptance scope open.
 - **Distribution epic #115:** the GitHub APK is public; F-Droid and Play submission remain separate work.
 
-Prioritize public-beta findings and the isolated WebView investigation over another broad feature batch. In-place editing, multiple recovery drafts and EPUB need explicit scope/privacy/resource decisions; PDF/DOCX, direct URL fetching and large/live logs remain outside this roadmap.
+Prioritize release findings and the isolated WebView investigation over another broad feature batch. In-place editing, multiple recovery drafts and EPUB need explicit scope/privacy/resource decisions; PDF/DOCX, direct URL fetching and large/live logs remain outside this roadmap.
