@@ -160,17 +160,25 @@ class EditorActivity : ReadingScreen() {
         retryRecovery.visibility = if (model.recoveryFailed) View.VISIBLE else View.GONE
         retryRecovery.isEnabled = !model.loading && !outputs.busy
         resume.visibility = if (model.blockedByExisting) View.VISIBLE else View.GONE
-        title.text = getString(R.string.editor_title) + (draft?.let { " · ${it.name}" } ?: "")
+        val newFile = draft?.newFile == true
+        save.setText(if (newFile) R.string.new_file_save else R.string.save_copy)
+        editor.contentDescription = getString(if (newFile) R.string.new_file_content else R.string.editor_buffer)
+        compare.visibility = if (newFile) View.GONE else View.VISIBLE
+        title.text = getString(if (newFile) R.string.new_file else R.string.editor_title) + (draft?.let { " · ${it.name}" } ?: "")
         val message = when {
             model.loading -> getString(R.string.editor_loading)
             model.blockedByExisting -> getString(R.string.editor_existing)
             model.unavailable -> getString(if (model.recoveryFailed) R.string.editor_recovery_unreadable else R.string.editor_unavailable)
-            draft != null && buffer != null -> getString(if (model.dirty) R.string.editor_dirty else R.string.editor_clean) + "\n" +
+            draft != null && buffer != null -> getString(when {
+                newFile -> if (model.dirty || model.checkpointRevision >= 0) R.string.new_file_unsaved else R.string.new_file_saved
+                model.dirty -> R.string.editor_dirty
+                else -> R.string.editor_clean
+            }) + "\n" +
                 getString(R.string.editor_format, draft.encoding.charsetName, if (draft.bom) getString(R.string.editor_with_bom) else getString(R.string.editor_no_bom), draft.endings.ifBlank { getString(R.string.editor_no_endings) }) + "\n" +
                 getString(if (model.recoveryFailed) R.string.editor_recovery_failed else if (model.checkpointRevision >= buffer.revision) R.string.editor_recovery_ready else if (!model.dirty && model.checkpointRevision < 0) R.string.editor_saved_recovery_removed else R.string.editor_recovery_pending)
             else -> getString(R.string.editor_loading)
         }
-        status.text = message + if (buffer != null && draft?.originalText == null) "\n" + getString(R.string.editor_compare_unavailable) else ""
+        status.text = message + if (buffer != null && draft?.originalText == null && !newFile) "\n" + getString(R.string.editor_compare_unavailable) else ""
         if (model.previewOpen && draftPreview == null && enabled && !destroying) showPreview()
         handleOutput(outputs.status)
         if (buffer != null && model.findState.open && draftPreview == null && dialog == null && !outputs.busy && !model.loading) showFind()
@@ -251,13 +259,13 @@ class EditorActivity : ReadingScreen() {
         }
         body.addView(TextView(this).apply { setText(R.string.editor_save_help) }); body.addView(encoding); body.addView(bom)
         val scroll = ScrollView(this).apply { addView(body) }
-        present(AlertDialog.Builder(this).setTitle(R.string.save_copy).setView(scroll).setOnCancelListener { exitAfterSave = false }.setNegativeButton(R.string.cancel) { _, _ -> exitAfterSave = false }
+        present(AlertDialog.Builder(this).setTitle(if (draft.newFile) R.string.new_file_save else R.string.save_copy).setView(scroll).setOnCancelListener { exitAfterSave = false }.setNegativeButton(R.string.cancel) { _, _ -> exitAfterSave = false }
             .setPositiveButton(R.string.choose_destination) { _, _ ->
                 val selected = TextEncoding.entries[encoding.selectedItemPosition]
                 fun begin() {
                     model.format(selected, bom.isChecked)
                     val value = model.draft ?: return
-                    val name = SuggestedFilename.copy(value.name)
+                    val name = if (value.newFile) value.name else SuggestedFilename.copy(value.name)
                     val extension = name.substringAfterLast('.')
                     val intent = outputs.begin(OutputRequest(name, if (extension == "md") "text/markdown" else "text/plain", model.buffer!!.text,
                         value.sourceUri, value.encoding, value.bom, value.id, model.buffer!!.revision))
@@ -302,10 +310,12 @@ class EditorActivity : ReadingScreen() {
     private fun leave() {
         if (model.loading || outputs.busy) return
         if (model.blockedByExisting || model.buffer == null) { finish(); return }
-        if (model.dirty) {
-            present(AlertDialog.Builder(this).setTitle(R.string.editor_unsaved).setMessage(R.string.editor_leave_help)
+        val newFile = model.draft?.newFile == true
+        if (model.dirty || newFile && model.checkpointRevision >= 0) {
+            present(AlertDialog.Builder(this).setTitle(if (newFile) R.string.new_file_unsaved else R.string.editor_unsaved)
+                .setMessage(R.string.editor_leave_help)
                 .setNegativeButton(R.string.cancel, null).setNeutralButton(R.string.editor_discard) { _, _ -> model.discard { if (it) finish() } }
-                .setPositiveButton(R.string.save_copy) { _, _ -> exitAfterSave = true; saveCopy() }.create())
+                .setPositiveButton(if (newFile) R.string.new_file_save else R.string.save_copy) { _, _ -> exitAfterSave = true; saveCopy() }.create())
         } else finish()
     }
     private fun showFind() {

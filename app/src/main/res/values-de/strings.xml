@@ -266,7 +266,7 @@
     <string name="editor_find_replace">Suchen und Ersetzen · wörtlicher Text</string>
     <string name="editor_limit">Kopien von TXT und Markdown können bis 256 Ki Zeichen, 10.000 Zeilen und 4.096 Zeichen pro Zeile bearbeitet werden. Eingabe oder Änderung überschreitet eine Editorgrenze; vorhandener Text bleibt unverändert.</string>
     <string name="editor_recovery_notice">Hier wird eine separate Quelltextkopie bearbeitet. Textr speichert eine private Wiederherstellungsdatei mit dem aktuellen Entwurf und dem ursprünglichen Text samt Zeichenkodierung für Vergleiche. Sie ist von Backups ausgeschlossen. Sie bleibt erhalten, bis sie verworfen oder dieser Stand erfolgreich in einer neuen Datei gespeichert wird. Nach einem Prozessende wird der letzte abgeschlossene Zwischenstand wiederhergestellt; letzte Eingaben können fehlen. App-Daten löschen oder Deinstallieren entfernt die Kopie. Das Original wird nie überschrieben.</string>
-    <string name="editor_existing">Eine Wiederherstellungskopie ist bereits vorhanden. Diese öffnen und speichern oder verwerfen, bevor eine andere Kopie begonnen wird.</string>
+    <string name="editor_existing">Eine Wiederherstellungskopie ist bereits vorhanden. Diese öffnen und speichern oder verwerfen, bevor eine neue Datei oder eine andere Kopie begonnen wird.</string>
     <string name="editor_loading">Private Wiederherstellung wird vorbereitet…</string>
     <string name="editor_unavailable">Keine Wiederherstellungskopie kann geöffnet werden. Im Reader eine neue Kopie beginnen. Wenn privater Speicher nicht verfügbar ist, zuerst den Speicherzugriff wiederherstellen.</string>
     <string name="editor_dirty">Ungespeicherte Änderungen · Original unverändert</string>
@@ -385,4 +385,13 @@
     <string name="collection_limit">Einen eindeutigen, nicht leeren Namen mit höchstens 80 Zeichen verwenden. Grenzen: 20 Sammlungen, 30 Verweise pro Sammlung, insgesamt 200 Zuordnungen; keine doppelten Verweise.</string>
     <string name="editor_compare_unavailable">Die Ausgangsmomentaufnahme fehlt in diesem älteren Wiederherstellungsentwurf. Der Vergleich ist deaktiviert; der Provider wird nicht still neu eingelesen.</string>
     <string name="saved_copy_unavailable">Dieser Verweis kann hier nicht geöffnet werden. Mit Datei öffnen erneut auswählen. Ein abgeschlossener Speichervorgang bleibt erfolgreich.</string>
+    <string name="new_file">Neue Datei</string>
+    <string name="new_file_recovery">Textr speichert einen privaten Entwurf zur Wiederherstellung, bis du ihn speicherst oder verwirfst. Wähle ein Format, um mit dem Schreiben zu beginnen.</string>
+    <string name="new_file_markdown">Markdown (.md)</string>
+    <string name="new_file_text">Klartext (.txt)</string>
+    <string name="new_file_untitled">Unbenannt</string>
+    <string name="new_file_save">Speichern unter…</string>
+    <string name="new_file_content">Inhalt der neuen Datei</string>
+    <string name="new_file_unsaved">Ungespeicherte Datei</string>
+    <string name="new_file_saved">Datei gespeichert</string>
 </resources>

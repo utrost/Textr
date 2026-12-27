@@ -447,7 +447,9 @@ class MainActivity : ComponentActivity() {
         val scroll = ScrollView(this)
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(24), dp(24), dp(24)) }
         body.addView(TextView(this).apply { text = getString(R.string.home_description); textSize = 18f; setTextColor(foreground()) })
-        body.addView(button(R.string.open_file) { openPicker() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24); bottomMargin = dp(32) })
+        body.addView(button(R.string.open_file) { openPicker() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+        body.addView(button(R.string.new_file) { newFile() }.apply { id = R.id.new_file },
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(32) })
         val latest = repository.recentFiles().maxByOrNull { it.openedAt }
         if (latest != null) body.addView(button(R.string.continue_reading) { openDocument(Uri.parse(latest.uri)) }.apply {
             id = R.id.continue_reading
@@ -604,6 +606,7 @@ class MainActivity : ComponentActivity() {
                         }.create().present()
                 }
             }
+            if (!homeShown) item(R.string.new_file) { newFile() }
             item(R.string.reopen_closed, openDocuments.hasClosed) { reopenClosed() }
             if (openDocuments.entries.isNotEmpty()) item(R.string.open_documents) { showDocuments() }
             item(R.string.bookmarks) { showBookmarks() }
@@ -790,6 +793,27 @@ class MainActivity : ComponentActivity() {
             }.create().present()
     }
 
+    private fun newFile() {
+        AlertDialog.Builder(this).setTitle(R.string.new_file)
+            .setMessage(R.string.new_file_recovery)
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.new_file_markdown) { _, _ -> startNewFile(FileKind.MARKDOWN) }
+            .setPositiveButton(R.string.new_file_text) { _, _ -> startNewFile(FileKind.TEXT) }
+            .create().present()
+    }
+
+    private fun startNewFile(kind: FileKind) {
+        if (!canInteract()) return
+        val extension = if (kind == FileKind.MARKDOWN) "md" else "txt"
+        val document = TextDocument(getString(R.string.new_file_untitled) + "." + extension, "", kind, 0)
+        openEditor(EditorSnapshot(document, null, false, newFile = true))
+    }
+
+    private fun openEditor(snapshot: EditorSnapshot) {
+        val token = EditorInbox.put(snapshot) ?: return
+        startActivity(Intent(this, EditorActivity::class.java).putExtra("token", token))
+    }
+
     private fun startEditor() {
         val original = session.original ?: return
         if (original.kind !in setOf(FileKind.TEXT, FileKind.MARKDOWN) || !EditBuffer.accepts(original.text)) {
@@ -800,8 +824,7 @@ class MainActivity : ComponentActivity() {
         val snapshot = EditorSnapshot(original, currentUri?.toString(), original.hasBom)
         AlertDialog.Builder(this).setTitle(R.string.editor_edit_copy).setMessage(R.string.editor_recovery_notice)
             .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.editor_edit_copy) { _, _ ->
-                val token = EditorInbox.put(snapshot) ?: return@setPositiveButton
-                startActivity(Intent(this, EditorActivity::class.java).putExtra("token", token))
+                openEditor(snapshot)
             }.create().present()
     }
 

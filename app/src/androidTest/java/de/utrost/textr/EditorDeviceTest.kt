@@ -61,6 +61,92 @@ class EditorDeviceTest {
     private fun ready(scenario: ActivityScenario<EditorActivity>) = await { var ready = false; scenario.onActivity { ready = model(it).buffer != null && !model(it).loading }; ready }
     private fun editor(scenario: ActivityScenario<EditorActivity>, action: (EditText) -> Unit) = scenario.onActivity { action(it.findViewById(R.id.editor_text)) }
     private fun checkpoint(text: String) = await { try { store.read()?.text == text } catch (_: Exception) { false } }
+    private fun launchNewFile(format: Int): ActivityScenario<EditorActivity> {
+        val captured = java.util.concurrent.atomic.AtomicReference<Intent>()
+        val monitor = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+                if (intent.component?.className != EditorActivity::class.java.name) return null
+                captured.set(Intent(intent))
+                return Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
+            }
+        }
+        instrumentation.addMonitor(monitor)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { home ->
+                home.onActivity { assertTrue(it.findViewById<Button>(R.id.new_file).performClick()) }
+                click(format)
+                await { captured.get() != null }
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
+        return ActivityScenario.launch(captured.get().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun saveNewFile(scenario: ActivityScenario<EditorActivity>, targetName: String, mime: String, expected: String) {
+        fixture("configure", targetName)
+        val captured = java.util.concurrent.atomic.AtomicReference<Intent>()
+        val monitor = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+                if (intent.action != Intent.ACTION_CREATE_DOCUMENT) return null
+                captured.set(Intent(intent))
+                return Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(target(targetName)))
+            }
+        }
+        instrumentation.addMonitor(monitor)
+        try {
+            scenario.onActivity { assertTrue(it.findViewById<Button>(R.id.editor_save).performClick()) }
+            click(R.string.choose_destination)
+            await {
+                var saved = false
+                scenario.onActivity {
+                    saved = ViewModelProvider(it)[OutputSession::class.java].status.result == OutputResult.SAVED &&
+                        !model(it).loading && !model(it).dirty
+                }
+                saved && !store.exists()
+            }
+            assertEquals(mime, captured.get().type)
+            assertEquals(context.getString(R.string.new_file_untitled) + "." + targetName.substringAfterLast('.'),
+                captured.get().getStringExtra(Intent.EXTRA_TITLE))
+            val bytes = context.contentResolver.openInputStream(target(targetName))!!.use { it.readBytes() }
+            assertArrayEquals(expected.toByteArray(Charsets.UTF_8), bytes)
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
+    }
+
+    @Test fun newMarkdownFileSurvivesRecoveryAndSavesExactBytes() {
+        val text = "# New note\nGrüße 🚀\n"
+        launchNewFile(R.string.new_file_markdown).use { scenario ->
+            ready(scenario)
+            editor(scenario) {
+                assertEquals("", it.text.toString())
+                it.setText(text)
+            }
+            checkpoint(text)
+            assertTrue(store.read()!!.newFile)
+            assertNull(store.read()!!.sourceUri)
+            assertNull(store.read()!!.originalText)
+        }
+        ActivityScenario.launch<EditorActivity>(Intent(context, EditorActivity::class.java)).use { recovery ->
+            ready(recovery)
+            editor(recovery) { assertEquals(text, it.text.toString()) }
+            recovery.onActivity {
+                assertEquals(View.VISIBLE, it.findViewById<Button>(R.id.preview_draft).visibility)
+                assertEquals(View.GONE, it.findViewById<Button>(R.id.editor_compare).visibility)
+            }
+            saveNewFile(recovery, "new-note.md", "text/markdown", text)
+        }
+    }
+
+    @Test fun newPlainTextFileCanBeSavedEmpty() {
+        launchNewFile(R.string.new_file_text).use { scenario ->
+            ready(scenario)
+            editor(scenario) { assertEquals("", it.text.toString()) }
+            saveNewFile(scenario, "empty.txt", "text/plain", "")
+        }
+    }
+
     @Test fun markdownKindSurvivesRecoveryEvenWithoutFilenameExtension() {
         val draft = EditDraft.new(TextDocument("README", "# Markdown", FileKind.MARKDOWN, 10), null)
         assertTrue(store.create(draft)); assertTrue(store.read()!!.markdown)

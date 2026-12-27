@@ -7,7 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import java.util.UUID
 import java.util.concurrent.Executors
 
-data class EditorSnapshot(val document: TextDocument, val uri: String?, val bom: Boolean)
+data class EditorSnapshot(val document: TextDocument, val uri: String?, val bom: Boolean, val newFile: Boolean = false)
 object EditorInbox {
     private var pending: Pair<String, EditorSnapshot>? = null
     @Synchronized fun put(value: EditorSnapshot): String? {
@@ -51,7 +51,7 @@ class EditorSession(application: Application) : AndroidViewModel(application) {
             try {
                 val old = store.read()
                 val blocked = old != null && snapshot != null
-                val value = old ?: snapshot?.let { EditDraft.new(it.document, it.uri, it.bom).also { check(store.create(it)) } }
+                val value = old ?: snapshot?.let { EditDraft.new(it.document, it.uri, it.bom, it.newFile).also { check(store.create(it)) } }
                 handler.post {
                     if (request != generation) return@post
                     loading = false; recoveryFailed = false; blockedByExisting = blocked
