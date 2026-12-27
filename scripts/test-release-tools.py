@@ -79,8 +79,8 @@ class ReleaseGuards(unittest.TestCase):
         self.assertEqual('Textr 0.7.0', release.release_title('0.7.0', 'public-stable'))
         self.assertEqual(['--draft'], release.release_flags('public-stable'))
         self.assertIn('--prerelease', release.release_flags('public-beta'))
-        notes = release.release_notes('0.7.0', 'public-stable', 'Changes.', self.sha, 7, 'https://example.invalid/ci')
-        self.assertIn('same production certificate as v0.6-beta', notes)
+        notes = release.release_notes('0.8.0', 'public-stable', 'Changes.', self.sha, 8, 'https://example.invalid/ci')
+        self.assertIn('same production certificate as v0.7.0 and v0.6-beta', notes)
         self.assertIn('Human spoken TalkBack behavior', notes)
         self.assertNotIn('first production-signed', notes)
 
