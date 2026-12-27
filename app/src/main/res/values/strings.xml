@@ -272,7 +272,7 @@ Document switching follows alphabetical filename order. Shortcuts leave text fie
     <string name="editor_find_replace">Find and replace · literal text</string>
     <string name="editor_limit">Copy editing accepts TXT and Markdown up to 256 Ki characters, 10,000 lines and 4,096 characters per line. The requested input or change exceeds an editor limit; existing text is unchanged.</string>
     <string name="editor_recovery_notice">This edits a separate source copy. Textr stores one private recovery file containing both the current draft and the initial original text/encoding snapshot for comparison, excluded from backup. It remains until you discard it or successfully save that revision to a new file. Process recovery restores the last completed checkpoint; very recent typing may be lost. Clearing app data or uninstalling removes recovery. The original file is never overwritten.</string>
-    <string name="editor_existing">A recovery copy already exists. Resume it and save or discard it before starting a different copy.</string>
+    <string name="editor_existing">A recovery copy already exists. Resume it and save or discard it before starting a new file or a different copy.</string>
     <string name="editor_loading">Preparing private recovery…</string>
     <string name="editor_unavailable">No recovery copy can be opened. Return to the reader to start a new copy. If private storage is unavailable, restore storage access first.</string>
     <string name="editor_dirty">Unsaved changes · original unchanged</string>
@@ -391,4 +391,13 @@ Document switching follows alphabetical filename order. Shortcuts leave text fie
     <string name="collection_limit">Use a unique, nonempty name up to 80 characters. Limits: 20 collections, 30 references per collection, 200 memberships total; no duplicate references.</string>
     <string name="editor_compare_unavailable">The original editing snapshot is unavailable in this older recovery draft. Comparison is disabled; the provider is never silently reread.</string>
     <string name="saved_copy_unavailable">Cannot open this reference here. Use Open file to select it again. Any completed save remains successful.</string>
+    <string name="new_file">New file</string>
+    <string name="new_file_recovery">Textr keeps one private draft for recovery until you save or discard it. Choose a format to start writing.</string>
+    <string name="new_file_markdown">Markdown (.md)</string>
+    <string name="new_file_text">Plain text (.txt)</string>
+    <string name="new_file_untitled">Untitled</string>
+    <string name="new_file_save">Save as…</string>
+    <string name="new_file_content">New file contents</string>
+    <string name="new_file_unsaved">Unsaved file</string>
+    <string name="new_file_saved">File saved</string>
 </resources>

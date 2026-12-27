@@ -6,6 +6,12 @@ The reliability follow-up adds actionable output errors and **Retry private reco
 
 Implemented for #90–#94 and included in 0.2-alpha. The scope and recovery design was recorded before implementation. The original reader remains read-only. Editing is an explicit **Edit a copy…** action for original TXT/Markdown source, with a separate native editor. HTML reading conversions must first be exported and reopened as Markdown. The editor never writes to its input URI; every save uses the existing create-document flow and original-URI guard. The system picker suggests a safe, bounded `-copy.txt` or `-copy.md` filename based on the source; the name is editable.
 
+## Create a file
+
+Choose **New file**, then **Plain text (.txt)** or **Markdown (.md)**. Textr opens a blank draft. Choose **Save as…** to name the file and select a folder in Android's picker. The draft uses UTF-8 without a BOM and LF for new lines by default. You can save an empty document.
+
+New files use the same private recovery slot as edited copies. If a draft already exists, resume it and save or discard it before starting another. Closing an unsaved new file offers to save, discard, or keep editing. Canceling the save picker keeps the draft.
+
 ## Bounded state and recovery
 
 Editing accepts at most 256 Ki UTF-16 characters, 10,000 physical lines and 4,096 UTF-16 characters per line. The line budgets apply to initial input, typing/paste and replacements; exceeding any budget leaves text unchanged. Normal reading still accepts 5 MiB. Undo and redo retain at most 20 operations and 1 Mi UTF-16 characters of change payload in total; undo history is session-only. Operations preserve selection and replacement is one undo step. Editing pauses during destination selection and writing; a successful save only clears the matching draft identity and revision. Cancelled, failed, interrupted or stale saves retain recovery.
