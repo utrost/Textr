@@ -44,7 +44,7 @@ See [F-Droid preparation](fdroid/README.md), [Play readiness](store/readiness.md
 ## Remaining acceptance
 
 - **Real-device beta #56:** a Lenovo Android 15 tablet now supports synthetic physical checks. Real-provider slow/offline/revoked workflows, human TalkBack spoken feedback and Magic V6 foldable display transitions remain open.
-- **WebView accessibility #59:** native CSV/source fallback is included, but the intermittent omission of virtual nodes also reproduces on physical WebView 147 (37/120 observations in the independent fixture). Actual human speech/navigation and root-cause work remain open; no bridge fix is claimed.
+- **WebView accessibility #59:** the reader offers native source for all text formats and native CSV/TSV table navigation even when the renderer cannot finish. The independent fixture reproduced intermittent node omissions on physical WebView 147 (37/120 observations). Human speech and navigation acceptance remains in #56. See [reproduction notes](csv-accessibility.md).
 - **Reliability epic #98:** software recovery is delivered; #56/#59 keep its acceptance scope open.
 - **Distribution epic #115:** the GitHub APK is public; F-Droid and Play submission remain separate work.
 

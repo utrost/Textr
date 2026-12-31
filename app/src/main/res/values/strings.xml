@@ -180,6 +180,12 @@ Document switching follows alphabetical filename order. Shortcuts leave text fie
 </string-array>
     <string name="unnamed_file">Text file</string>
     <string name="csv_accessible">Accessible table…</string>
+    <string name="accessible_source">Accessible source…</string>
+    <string name="accessible_source_title">Accessible source</string>
+    <string name="accessible_source_page">Page %1$d of %2$d</string>
+    <string name="accessible_source_previous">Previous page</string>
+    <string name="accessible_source_next">Next page</string>
+    <string name="accessible_source_empty">This file is empty.</string>
     <string name="csv_empty_cell">Empty cell</string>
     <string name="csv_column">Column %1$d</string>
     <string name="csv_cell_matches">Cell %1$d of %2$d</string>
