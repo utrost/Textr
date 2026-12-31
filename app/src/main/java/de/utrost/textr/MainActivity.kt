@@ -923,6 +923,7 @@ class MainActivity : ComponentActivity() {
         }
         val uri = currentUri
         val request = generation
+        // Native views can share while WebView is still laying out the document.
         val signal = CancellationSignal().also { shareCancellation = it }
         Toast.makeText(this, R.string.preparing_share, Toast.LENGTH_SHORT).show()
         worker.submit {
