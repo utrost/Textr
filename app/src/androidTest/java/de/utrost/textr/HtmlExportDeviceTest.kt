@@ -10,11 +10,13 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.provider.DocumentsContract
 import android.webkit.WebView
+import android.widget.ListView
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.After
@@ -105,7 +107,13 @@ class HtmlExportDeviceTest {
         open("x".repeat(HtmlMarkdown.MAX_CHARS + 1)).use { scenario ->
             ready(scenario)
             scenario.onActivity { assertNull(ViewModelProvider(it)[ReaderSession::class.java].document!!.convertedMarkdown) }
-            clickDescription(context.getString(R.string.more_options)); click(context.getString(R.string.html_export_unavailable))
+            clickDescription(context.getString(R.string.more_options))
+            val unavailable = By.text(context.getString(R.string.html_export_unavailable))
+            val action = device.wait(Until.findObject(unavailable), 2_000)
+                ?: device.findObject(By.clazz(ListView::class.java).scrollable(true))
+                    ?.scrollUntil(Direction.DOWN, Until.findObject(unavailable))
+            assertNotNull("Unavailable export action is reachable in the reader menu", action)
+            action!!.click()
             assertTrue(device.wait(Until.hasObject(By.text(context.getString(R.string.html_export_unavailable_help))), 5_000))
         }
         val german = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.GERMAN) })
