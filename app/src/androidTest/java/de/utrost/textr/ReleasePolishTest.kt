@@ -389,6 +389,48 @@ class ReleasePolishTest {
         }
     }
 
+    @Test fun accessibleSourceExposesSelectablePagesAndRestoresTheCurrentPage() {
+        assertTalkBackRunningIfRequested()
+        val uri = Uri.parse("content://de.utrost.textr.test.documents/source-pages.md")
+        val first = "# First page\r\n" + "x".repeat(3984) + "\r\n"
+        val second = "Second page — <literal> 🚀"
+        context.contentResolver.call(uri, "replace", uri.toString(), android.os.Bundle().apply { putString("text", first + second) })
+        ActivityScenario.launch<MainActivity>(intent("source-pages.md")).use { scenario ->
+            ready(scenario)
+            click(By.desc(context.getString(R.string.more_options)))
+            click(By.text(context.getString(R.string.accessible_source)))
+            val sourceId = context.packageName + ":id/accessible_source_text"
+            await("Markdown source is exposed as native text") {
+                accessibleNode { it.viewIdResourceName == sourceId && it.text?.startsWith("# First page") == true } != null
+            }
+            click(By.text(context.getString(R.string.accessible_source_next)))
+            await("The next page exposes the exact source") {
+                accessibleNode { it.viewIdResourceName == sourceId && it.text?.toString() == second } != null
+            }
+            scenario.recreate()
+            await("The native page survives recreation") {
+                accessibleNode { it.viewIdResourceName == sourceId && it.text?.toString() == second } != null
+            }
+            click(By.text(context.getString(R.string.accessible_source_previous)))
+            await("Previous page returns to the start of the source") {
+                accessibleNode { it.viewIdResourceName == sourceId && it.text?.startsWith("# First page") == true } != null
+            }
+            click(By.text(context.getString(R.string.accessible_source_next)))
+            scenario.onActivity { activity ->
+                val source = android.view.inspector.WindowInspector.getGlobalWindowViews()
+                    .firstNotNullOf { it.findViewById<TextView>(R.id.accessible_source_text) }
+                assertEquals(second, source.text.toString())
+                assertTrue(source.isTextSelectable)
+                assertFalse(source.isSaveEnabled)
+                android.text.Selection.setSelection(source.text as android.text.Spannable, 0, second.length)
+                assertTrue(source.onTextContextMenuItem(android.R.id.copy))
+                val clipboard = activity.getSystemService(android.content.ClipboardManager::class.java)
+                assertEquals(second, clipboard.primaryClip!!.getItemAt(0).text.toString())
+            }
+            assertTalkBackRunningIfRequested()
+        }
+    }
+
     @Test fun nativeTablePreparationCanBeCancelledAtTheCellBudget() {
         val uri = Uri.parse("content://de.utrost.textr.test.documents/native-budget.csv")
         val csv = (List(100) { "value" }.joinToString(",") + "\n").repeat(100)

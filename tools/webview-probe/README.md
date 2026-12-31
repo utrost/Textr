@@ -28,7 +28,7 @@ adb -s SERIAL exec-out run-as de.utrost.textr.webviewprobe \
   cat cache/probe-N-PHASE.png > probe.png
 ```
 
-The probe uses UiAutomation with its ordinary service connection. It does not establish spoken TalkBack behavior. Test real speech/focus/navigation separately with Textr's native compatibility route and physical-device beta checklist. To remove this synthetic fixture, uninstall exactly `de.utrost.textr.webviewprobe.test` and `de.utrost.textr.webviewprobe`; the Textr application has a separate package.
+Enable TalkBack on the test device and add `-e talkback true` to the instrumentation command to keep the real service active during the probe. The test verifies that TalkBack is bound and touch exploration is enabled. Its measurements are Android node lookups. The [physical-device checklist](../../docs/beta-checklist.md) covers spoken feedback. To remove the fixture, uninstall `de.utrost.textr.webviewprobe.test` and `de.utrost.textr.webviewprobe`.
 
 ## Recorded result — 22 November 2026
 

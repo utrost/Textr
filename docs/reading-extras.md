@@ -46,4 +46,8 @@ Discover the list in **About Textr → Keyboard shortcuts**, or Android's keyboa
 
 ## Accessibility follow-up
 
+Choose **⋮ → Accessible source…** in the reader to read and select the decoded source in Android's native text view. The same action appears if the document view stops working. Long files use pages so Android can expose the text to a screen reader. **Previous page** and **Next page** move through the entire file. Selection applies to the current page. **Share file…** still shares the complete original bytes. Page and scroll position survive rotation while the same source is open.
+
+For CSV and TSV within the table limits, **Accessible table…** is also available once Textr has prepared the document, including on the recovery screen. It exposes native row, column, and heading information with selectable cells. The table keeps its existing search and source toggle.
+
 [#59](https://github.com/utrost/Textr/issues/59) records the WebView limitation and native compatibility fallback. See [reproduction notes](csv-accessibility.md) and [validation](validation-reader-polish.md). Generated headings, native controls and help are available in English and German.

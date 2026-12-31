@@ -1,6 +1,8 @@
 package de.utrost.textr.webviewprobe
 
 import android.content.Intent
+import android.app.UiAutomation
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 import android.webkit.WebView
@@ -8,6 +10,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Configurator
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,18 +21,25 @@ class BridgeProbeTest {
     @Test fun sourceTableAndRecreationExposeCurrentDocument() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
+        val arguments = InstrumentationRegistry.getArguments()
+        val talkBack = arguments.getString("talkback") == "true"
+        val flags = if (talkBack) UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES else 0
+        Configurator.getInstance().uiAutomationFlags = flags
         val device = UiDevice.getInstance(instrumentation)
-        val automation = instrumentation.getUiAutomation(0)
+        val automation = instrumentation.getUiAutomation(flags)
         val manager = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        fun serviceReady() = manager.isEnabled && (!talkBack || manager.isTouchExplorationEnabled &&
+            manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN)
+                .any { it.resolveInfo.serviceInfo.packageName == "com.google.android.marvin.talkback" })
         val enabledDeadline = System.nanoTime() + 10_000_000_000L
-        while (!manager.isEnabled && System.nanoTime() < enabledDeadline) Thread.sleep(50)
-        assertTrue("Accessibility enabled before first WebView", manager.isEnabled)
+        while (!serviceReady() && System.nanoTime() < enabledDeadline) Thread.sleep(50)
+        assertTrue("Accessibility and any requested TalkBack service must be active", serviceReady())
         instrumentation.waitForIdleSync()
-        val iterations = InstrumentationRegistry.getArguments().getString("iterations")?.toInt() ?: 30
+        val iterations = arguments.getString("iterations")?.toInt() ?: 30
         require(iterations in 1..100)
         val failures = mutableListOf<String>()
         var observations = 0
-        android.util.Log.i("WebViewProbe", "provider=${WebView.getCurrentWebViewPackage()?.versionName}; api=${Build.VERSION.SDK_INT}; iterations=$iterations")
+        android.util.Log.i("WebViewProbe", "provider=${WebView.getCurrentWebViewPackage()?.versionName}; api=${Build.VERSION.SDK_INT}; iterations=$iterations; talkback=$talkBack")
         for (sample in 0 until iterations) {
             val intent = Intent(context, ProbeActivity::class.java).putExtra("sample", sample).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ActivityScenario.launch<ProbeActivity>(intent).use { scenario ->
@@ -80,6 +90,7 @@ class BridgeProbeTest {
             }
         }
         android.util.Log.i("WebViewProbe", "observations=$observations missing=${failures.size}")
+        assertTrue("Accessibility and any requested TalkBack service must stay active", serviceReady())
         assertTrue("Missing nodes in $observations independent observations: $failures", failures.isEmpty())
     }
 }

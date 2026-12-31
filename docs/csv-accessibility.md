@@ -1,6 +1,8 @@
 # CSV accessibility investigation
 
-[#59](https://github.com/utrost/Textr/issues/59) now has an explicit native compatibility route: **More options → Accessible table…**, with selectable native cells and **Show source**. The WebView defect itself remains reproducible. [18 November validation](validation-reader-polish.md) distinguishes native cell/source guarantees from browser diagnostics. Hosted acceptance and broader accessibility review remain pending.
+More options offers **Accessible source…** for every decoded document and **Accessible table…** for supported CSV and TSV tables. Both are available without waiting for WebView and from its recovery screen. The source view breaks long documents into selectable pages and restores the current page for the same document. The table keeps its native row, column, and heading semantics, search, source toggle, and original file sharing. See [usage](reading-extras.md#accessibility-follow-up) and [earlier table validation](validation-reader-polish.md).
+
+The independent fixtures below document the WebView omissions and the versions on which they were reproduced. The native reader provides an app fallback for [#59](https://github.com/utrost/Textr/issues/59). Broader provider and human spoken TalkBack checks remain in [#56](https://github.com/utrost/Textr/issues/56).
 
 ## Reproduction
 

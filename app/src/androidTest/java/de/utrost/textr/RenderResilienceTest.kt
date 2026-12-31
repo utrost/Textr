@@ -36,7 +36,13 @@ class RenderResilienceTest {
             }
             val retry = device.wait(Until.findObject(By.text(context.getString(R.string.retry_plain))), 10000)
             assertNotNull("Renderer failure offers recovery", retry)
-            retry!!.click()
+            val sourceAction = By.text(context.getString(R.string.accessible_source))
+            assertTrue("Source is available without a renderer", device.wait(Until.hasObject(sourceAction), 5000))
+            device.findObject(sourceAction).click()
+            val source = By.res(context.packageName, "accessible_source_text").textContains("Textr fixture")
+            assertTrue("Android exposes the native JSON source", device.wait(Until.hasObject(source), 5000))
+            device.findObject(By.text(context.getString(R.string.done))).click()
+            device.findObject(By.text(context.getString(R.string.retry_plain))).click()
             ready(scenario)
             scenario.onActivity {
                 assertEquals("Plain text", it.findViewById<android.widget.TextView>(R.id.display_mode).text.toString())

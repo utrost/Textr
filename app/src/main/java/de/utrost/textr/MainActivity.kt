@@ -120,11 +120,14 @@ class MainActivity : ComponentActivity() {
     private var requestedMode: DisplayMode? = null
     private var homeShown = false
     private var resumed = false
-    private var sharing = false
+    private var shareCancellation: CancellationSignal? = null
+    private val sharing get() = shareCancellation != null
     private val dialogs = mutableSetOf<android.app.Dialog>()
     private var activeMenu: PopupMenu? = null
     private var accessibleCsvDialog: AccessibleCsvDialog? = null
     private var pendingAccessibleCsv: Bundle? = null
+    private var accessibleSourceDialog: AccessibleSourceDialog? = null
+    private var pendingAccessibleSource: Bundle? = null
     private var resumeDraftButton: Button? = null
     private var structureDialog: StructureDialog? = null
     private var pendingStructure: Bundle? = null
@@ -196,6 +199,7 @@ class MainActivity : ComponentActivity() {
             applyReadingProfile()
             pendingStructure = savedInstanceState.getBundle("structure")
             pendingAccessibleCsv = savedInstanceState.getBundle("accessibleCsv")
+            pendingAccessibleSource = savedInstanceState.getBundle("accessibleSource")
             formatOverride = FileKind.entries.find { it.name == savedInstanceState.getString("format") }
             encodingOverride = TextEncoding.entries.find { it.name == savedInstanceState.getString("encoding") }
             val savedCsv = CsvOptions(savedInstanceState.getString("csvDelimiter")?.firstOrNull()?.takeIf { it in CsvOptions.DELIMITERS } ?: ',', savedInstanceState.getBoolean("csvHeader"))
@@ -396,7 +400,8 @@ class MainActivity : ComponentActivity() {
         cancellation?.cancel()
         cancellation = null
         work?.cancel(true)
-        sharing = false
+        shareCancellation?.cancel()
+        shareCancellation = null
     }
 
     private fun stopLayoutTimeout() {
@@ -420,9 +425,11 @@ class MainActivity : ComponentActivity() {
     private fun showHome() {
         if (!canInteract()) return
         accessibleCsvDialog?.dismiss()
+        accessibleSourceDialog?.dismiss()
         structureDialog?.dismiss()
         pendingStructure = null
         pendingAccessibleCsv = null
+        pendingAccessibleSource = null
         rememberReading()
         cancelWork()
         document = null
@@ -567,6 +574,7 @@ class MainActivity : ComponentActivity() {
             if (!homeShown) {
                 item(R.string.open_file) { openPicker() }
                 val ready = document != null && webView?.tag == true
+                if (document != null) item(R.string.accessible_source) { showAccessibleSource() }
                 item(R.string.copy_all, ready) { copyAll() }
                 item(R.string.previous_position, ready && session.navigation.hasPrevious(documentKey())) { previousPosition() }
                 item(R.string.next_position, ready && session.navigation.hasNext(documentKey())) { nextPosition() }
@@ -591,7 +599,7 @@ class MainActivity : ComponentActivity() {
                 }
                 if (document?.structure != null) item(R.string.structure_outline, ready) { showStructure() }
                 if (document?.source?.kind == FileKind.CSV) {
-                    item(R.string.csv_accessible, ready && document?.preview != null) { showAccessibleCsv() }
+                    item(R.string.csv_accessible, document?.preview != null) { showAccessibleCsv() }
                     item(R.string.csv_options, ready) { showCsvOptions() }
                 }
                 item(R.string.add_bookmark, ready && currentUri != null && !(document?.source?.kind == FileKind.CSV && mode == DisplayMode.PREVIEW)) { addBookmark() }
@@ -907,28 +915,29 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun shareDocument(openWith: Boolean = false) {
-        if (!canInteract()) return
+        if (!canInteract() || sharing) return
         val source = session.original ?: return
         if (!openWith && currentUri == null && source.bytes < 100_000) {
             launchShare(Intent(Intent.ACTION_SEND).setType(if (source.kind == FileKind.HTML) "text/html" else "text/plain").putExtra(Intent.EXTRA_TEXT, source.text))
             return
         }
         val uri = currentUri
-        cancelWork()
-        sharing = true
         val request = generation
-        val signal = CancellationSignal().also { cancellation = it }
+        val signal = CancellationSignal().also { shareCancellation = it }
         Toast.makeText(this, R.string.preparing_share, Toast.LENGTH_SHORT).show()
-        work = worker.submit {
+        worker.submit {
             try {
                 val share = ShareFiles(applicationContext).prepare(uri, source, signal)
                 runOnUiThread {
-                    if (request == generation && !isDestroyed) { sharing = false; if (openWith) launchOpenWith(share) else launchShare(share) }
+                    if (request == generation && !isDestroyed) {
+                        shareCancellation = null
+                        if (openWith) launchOpenWith(share) else launchShare(share)
+                    }
                 }
             } catch (_: Exception) {
                 runOnUiThread {
                     if (request == generation && !isDestroyed) {
-                        sharing = false
+                        shareCancellation = null
                         Toast.makeText(this, R.string.share_error, Toast.LENGTH_LONG).show()
                     }
                 }
@@ -1037,6 +1046,7 @@ class MainActivity : ComponentActivity() {
     private fun load(uri: Uri?, restoredMode: DisplayMode? = null, grantFlags: Int = 0, reader: (CancellationSignal) -> TextDocument) {
         if (!canInteract()) return
         accessibleCsvDialog?.dismiss()
+        accessibleSourceDialog?.dismiss()
         structureDialog?.dismiss()
         cancelWork()
         requestedMode = restoredMode
@@ -1200,6 +1210,7 @@ class MainActivity : ComponentActivity() {
         cancelWork()
         val request = generation
         showProgress(R.string.rendering, keepReader = true)
+        restoreAccessibleReader(prepared)
         val selectedMode = mode
         val selectedMatch = sourceMatch
         val selectedLine = targetLine
@@ -1270,8 +1281,11 @@ class MainActivity : ComponentActivity() {
             setTextColor(foreground())
         })
         body.addView(button(R.string.retry_plain) { mode = DisplayMode.PLAIN; pendingScroll = 0; render() })
+        if (document != null) body.addView(button(R.string.accessible_source) { showAccessibleSource() })
+        if (document?.let { it.source.kind == FileKind.CSV && it.preview != null } == true)
+            body.addView(button(R.string.csv_accessible) { showAccessibleCsv() })
         body.addView(button(R.string.open_file) { openPicker() })
-        content.addView(body, FrameLayout.LayoutParams(-1, -1))
+        content.addView(ScrollView(this).apply { isFillViewport = true; addView(body) }, FrameLayout.LayoutParams(-1, -1))
     }
 
     private inner class ReaderWebView(context: android.content.Context) : WebView(context) {
@@ -1462,10 +1476,6 @@ class MainActivity : ComponentActivity() {
                                             pendingStructure = null
                                             if (saved.getString("fingerprint") == document?.fingerprint) showStructure(saved)
                                         }
-                                        pendingAccessibleCsv?.let { saved ->
-                                            pendingAccessibleCsv = null
-                                            if (saved.getString("uri") == currentUri?.toString()) showAccessibleCsv(saved)
-                                        }
                                         // Announce the completed page without disabling/re-enabling
                                         // the native WebView accessibility bridge.
                                         view.postOnAnimation {
@@ -1629,6 +1639,29 @@ class MainActivity : ComponentActivity() {
         }
         accessibleCsvDialog = dialog
         dialog.present { if (accessibleCsvDialog === dialog) accessibleCsvDialog = null }
+    }
+
+    private fun showAccessibleSource(restored: Bundle? = null) {
+        val prepared = document ?: return
+        if (!canInteract() || accessibleSourceDialog != null) return
+        val uri = currentUri
+        val shareLabel = if (uri == null && (session.original?.bytes ?: 0) < 100_000) R.string.share_text else R.string.share_file
+        val dialog = AccessibleSourceDialog(this, prepared.source.text, dark, fontSize, lineSpacing, restored, shareLabel) {
+            if (canInteract() && document === prepared && currentUri == uri) shareDocument()
+        }
+        accessibleSourceDialog = dialog
+        dialog.present { if (accessibleSourceDialog === dialog) accessibleSourceDialog = null }
+    }
+
+    private fun restoreAccessibleReader(prepared: PreparedDocument) {
+        fun matches(state: Bundle) =
+            state.getString("uri") == currentUri?.toString() && state.getString("fingerprint") == prepared.fingerprint
+        val source = pendingAccessibleSource
+        val csv = pendingAccessibleCsv
+        pendingAccessibleSource = null
+        pendingAccessibleCsv = null
+        if (source != null && matches(source)) showAccessibleSource(source)
+        else if (csv != null && matches(csv)) showAccessibleCsv(csv)
     }
 
     private fun showCsvOptions() {
@@ -2043,8 +2076,12 @@ class MainActivity : ComponentActivity() {
         outState.putString("pendingBookmark", pendingBookmark?.id)
         outState.putString("pickerBookmark", pickerBookmark?.id)
         outState.putBoolean("search", searchRow.visibility == View.VISIBLE)
-        val accessible = accessibleCsvDialog?.readingState()?.apply { putString("uri", currentUri?.toString()) } ?: pendingAccessibleCsv
-        outState.putBundle("accessibleCsv", accessible)
+        fun identify(state: Bundle?) = state?.apply {
+            putString("uri", currentUri?.toString())
+            putString("fingerprint", document?.fingerprint)
+        }
+        outState.putBundle("accessibleCsv", identify(accessibleCsvDialog?.takeIf { it.isShowing }?.readingState()) ?: pendingAccessibleCsv)
+        outState.putBundle("accessibleSource", identify(accessibleSourceDialog?.takeIf { it.isShowing }?.readingState()) ?: pendingAccessibleSource)
         outState.putBundle("structure", structureDialog?.takeIf { it.isShowing }?.readingState() ?: pendingStructure)
     }
 
@@ -2150,6 +2187,7 @@ class MainActivity : ComponentActivity() {
         pendingBookmark = null
         pendingStructure = null
         pendingAccessibleCsv = null
+        pendingAccessibleSource = null
         document = saved.document
         session.original = saved.original
         currentUri = saved.uri?.let(Uri::parse)
